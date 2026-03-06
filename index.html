@@ -1,0 +1,1433 @@
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { 
+  Search, Calendar, CheckCircle2, AlertCircle, 
+  Instagram, LayoutDashboard, Users, PieChart, Settings, 
+  ChevronDown, ExternalLink, Leaf, Phone, Upload, User,
+  Flame, Target, BarChart2, Radar, Crosshair, ThumbsUp, AlertTriangle,
+  Sparkles, BrainCircuit, X, ArrowRight, ClipboardList, Filter, Wand2, Copy
+} from 'lucide-react';
+
+// ============================================================================
+// DADOS DO PAINEL PRINCIPAL (TABELA DE CLIENTES) E RELATÓRIOS
+// ============================================================================
+// DADOS DO PAINEL PRINCIPAL (TABELA DE CLIENTES)
+// ============================================================================
+const initialData = [
+  // --- CARTEIRA: ANA CAROLINA MEDEIROS (44) ---
+  { id: "11204", owner: "Ana Carolina Medeiros", store: "H de Oliveira Felix LTDA", contact: "Hiran Felix | Hiran Veiculos", tags: ["Satisfeito", "Quinta-Feira", "(1 mês) Próximo do vencimento"], instagram: "https://www.instagram.com/hiranveiculoscaico/", day: "Quinta-feira" },
+  { id: "11345", owner: "Ana Carolina Medeiros", store: "RJ CAR DE MERITI AUTOMOVEIS LTDA", contact: "André Luiz I Comfort Auto", tags: ["Neutro", "Carchat", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "11378", owner: "Ana Carolina Medeiros", store: "MASSALAI COMERCIO DE VEICULOS LTDA", contact: "Altair Massalai", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/massalaiveiculos/", day: "Quinta-feira" },
+  { id: "11601", owner: "Ana Carolina Medeiros", store: "Borges Caminhões", contact: "Pedro BORGES CAMINHOES", tags: ["Neutro", "Sexta-Feira"], instagram: "https://www.instagram.com/borges_veiculosecaminhoes/", day: "Sexta-feira" },
+  { id: "23398", owner: "Ana Carolina Medeiros", store: "AUTOFORTE COMERCIO DE VEICULOS LTDA", contact: "MICHEL - AUTOFORTE", tags: ["Neutro", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "28916", owner: "Ana Carolina Medeiros", store: "Chama veículos Ltda", contact: "Marcelo e Ediléia I Chama Veículos", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com/chamaveiculos/", day: "Terça-feira" },
+  { id: "30846", owner: "Ana Carolina Medeiros", store: "MARTINI COMÉRCIO DE VEÍCULOS LTDA", contact: "Carlos I Martini Veículos", tags: ["Satisfeito", "segunda-feira"], instagram: "", day: "Segunda-feira" },
+  { id: "33391", owner: "Ana Carolina Medeiros", store: "Grupo J.l Transportes, Comercio e Servicos LTDA", contact: "Phyllipe I Pacheco Veículos", tags: ["Insatisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/pachecoveiculos/", day: "Sexta-feira" },
+  { id: "33960", owner: "Ana Carolina Medeiros", store: "CONFIANCE AUTOMOVEIS", contact: "Laercio e Marli I Confiance", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "34253", owner: "Ana Carolina Medeiros", store: "Soccol Veículos LTDA", contact: "Bruno e Juliano / Soccol Veículos", tags: ["Neutro", "Sexta-Feira"], instagram: "https://www.instagram.com/soccolveiculos/", day: "Sexta-feira" },
+  { id: "34605", owner: "Ana Carolina Medeiros", store: "S D MULTIMARCAS", contact: "Idimar I Mazinho I SD Multimarcas", tags: ["Neutro", "Terça-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "34907", owner: "Ana Carolina Medeiros", store: "LUCAS MULTIMARCAS LTDA", contact: "Lucas e Cristiane I Lucas Multimarcas", tags: ["Neutro", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "34992", owner: "Ana Carolina Medeiros", store: "Adriana Mello Bernardes Ltda", contact: "Rudinei I Visão Multimarcas", tags: ["Insatisfeito", "SEM RESULTADOS", "+ ATENÇÃO", "Média", "Quarta-Feira"], instagram: "https://www.instagram.com/visão Multimarcas/", day: "Quarta-feira" },
+  { id: "35092", owner: "Ana Carolina Medeiros", store: "WCJ VEÍCULOS LTDA", contact: "Wilson Junior I Junior Veículos", tags: ["Satisfeito", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "35152", owner: "Ana Carolina Medeiros", store: "Confiauto Multimarcas", contact: "Maikon I Confiauto", tags: ["Satisfeito", "Carchat", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "35430", owner: "Ana Carolina Medeiros", store: "Machados Multimarcas", contact: "Douglas I Machado's", tags: ["Satisfeito", "Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "37247", owner: "Ana Carolina Medeiros", store: "Danilo Rainho Raposo LTDA", contact: "Danilo | Premium Auto Car", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "37669", owner: "Ana Carolina Medeiros", store: "MARCOS REVENDEDORA DE VEICULOS LTDA", contact: "Marcos I Grupo Marcos", tags: ["Neutro", "Carchat", "Quarta-Feira"], instagram: "Marcosveiculolider", day: "Quinta-feira" },
+  { id: "38202", owner: "Ana Carolina Medeiros", store: "Marassato Gois Veículos e serviços Ltda", contact: "Thiago I MG Veículos", tags: ["Neutro", "Sexta-Feira"], instagram: "", day: "Sexta-feira" },
+  { id: "38304", owner: "Ana Carolina Medeiros", store: "Baldo Motors Comércio de Veículos Ltda", contact: "Paulo Baldo | Baldo e Destaque", tags: ["Neutro", "Carchat", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "38749", owner: "Ana Carolina Medeiros", store: "Itália Veículos Ltda", contact: "Farley I Itália Veículos", tags: ["Neutro", "Carchat", "segunda-feira"], instagram: "", day: "Segunda-feira" },
+  { id: "39398", owner: "Ana Carolina Medeiros", store: "Dalgallo Autos LTDA", contact: "Andre I Dalgallo Autos", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "39545", owner: "Ana Carolina Medeiros", store: "Garagem Moderna Veiculos LTDA", contact: "Jose Paulo I Garagem Moderna", tags: ["Neutro", "Carchat", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "40027", owner: "Ana Carolina Medeiros", store: "Jorge Eduardo Moreira & CIA LTDA-ME", contact: "Jorge Eduardo I Du Veículos", tags: ["Média", "Carchat", "Quarta-Feira"], instagram: "https://www.instagram.com/du.veiculos/", day: "Quarta-feira" },
+  { id: "40054", owner: "Ana Carolina Medeiros", store: "Dante Comercio de Automoveis LTDA", contact: "Kauan I Dante Automóveis", tags: ["Satisfeito", "Carchat", "segunda-feira"], instagram: "https://www.instagram.com//", day: "Segunda-feira" },
+  { id: "40763", owner: "Ana Carolina Medeiros", store: "STARK MOTORS LTDA", contact: "Arthur I STARK MOTORS", tags: ["Neutro", "Carchat", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "40783", owner: "Ana Carolina Medeiros", store: "C D DA S BRASIL C D DA SILVA BRASIL", contact: "Juliano | Autoplusbr", tags: ["Neutro", "Carchat", "Quinta-Feira"], instagram: "https://www.instagram.com/autoplus.pr/", day: "Quinta-feira" },
+  { id: "41348", owner: "Ana Carolina Medeiros", store: "Rm&P Comercio de Veiculos LTDA", contact: "Rogerio Martin I Aurora Veiculos", tags: ["Satisfeito", "Carchat", "segunda-feira"], instagram: "@auroraveiculosbh", day: "Segunda-feira" },
+  { id: "41422", owner: "Ana Carolina Medeiros", store: "JC DE SOUZA LTDA", contact: "JULIO CESAR I JC Prime", tags: ["Neutro", "Terça-Feira"], instagram: "", day: "" },
+  { id: "41446", owner: "Ana Carolina Medeiros", store: "DIEDRICH E GIOVANELLA NEGOCIOS AUTOMOTIVOS LTDA", contact: "Thales e Diego I Digicar Automóveis", tags: ["Satisfeito", "Carchat", "segunda-feira"], instagram: "", day: "Segunda-feira" },
+  { id: "41740", owner: "Ana Carolina Medeiros", store: "V K COMERCIO DE VEICULOS LTDA", contact: "Vanderlei Vieira I VK Automoveis", tags: ["Neutro", "Carchat", "segunda-feira"], instagram: "", day: "Segunda-feira" },
+  { id: "42327", owner: "Ana Carolina Medeiros", store: "MIX MULTIMARCAS VEICULOS E MOTOS LTDA", contact: "Edson Castanha I EloMixMultimarcas", tags: ["Satisfeito", "Carchat", "segunda-feira"], instagram: "https://www.instagram.com/elomixmultimarcas/", day: "Segunda-feira" },
+  { id: "42861", owner: "Ana Carolina Medeiros", store: "RENATO WEBER COMERCIO DE VEICULOS LTDA", contact: "Renato Weber I Online Carros", tags: ["Neutro", "Carchat", "Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "43596", owner: "Ana Carolina Medeiros", store: "DADO CAR VEICULOS LTDA", contact: "Luiz Eduardo I Dado Car", tags: ["Neutro", "Carchat", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "44167", owner: "Ana Carolina Medeiros", store: "AL IRMAOS AGUIAR AUTOMOVEIS LTDA", contact: "Alessandro I Irmãos Aguiar Automóveis", tags: ["Satisfeito", "Quarta-Feira"], instagram: "", day: "Segunda-feira" },
+  { id: "44663", owner: "Ana Carolina Medeiros", store: "Itália Veículos Ltda", contact: "Itália Veículos Ltda", tags: ["segunda-feira"], instagram: "", day: "Segunda-feira" }, 
+  { id: "44769", owner: "Ana Carolina Medeiros", store: "SHEKINA COMERCIO E LOCACAO DE VEICULOS LTDA", contact: "Daniel | shop car multimarcas - PR", tags: ["Satisfeito", "Carchat", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "46000", owner: "Ana Carolina Medeiros", store: "GRACIANO MULTIMARCAS LTDA", contact: "Émerson | GRACIANO MULTIMARCAS", tags: ["Neutro"], instagram: "https://www.instagram.com/gracianomultimarcas/", day: "Terça-feira" },
+  { id: "46084", owner: "Ana Carolina Medeiros", store: "AUTENZA VEICULOS LTDA.", contact: "Lucas | autenza veiculos", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/autenzaveiculos/", day: "" },
+  { id: "46244", owner: "Ana Carolina Medeiros", store: "SOFIX CAR COMERCIO DE VEICULOS LTDA", contact: "Eglae I Sofix Car", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "46442", owner: "Ana Carolina Medeiros", store: "FLCP - COMERCIO DE VEICULOS LTDA", contact: "Porcino Neto I Canal Automóveis", tags: ["Carchat", "Terça-Feira"], instagram: "", day: "" },
+  { id: "46510", owner: "Ana Carolina Medeiros", store: "PIT STOP O AUTO CENTER DE SAO GONCALO LTDA", contact: "Cynthia I Prime Multimarcas", tags: ["Neutro", "Carchat", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "47257", owner: "Ana Carolina Medeiros", store: "K2 MULTIMARCAS LTDA", contact: "Rogger Zampieri I K2 Multimarcas", tags: ["Média"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "47262", owner: "Ana Carolina Medeiros", store: "REVENDA VEICULOS LTDA", contact: "João Paulo I Revenda Veiculos", tags: ["Satisfeito", "Média", "Carchat"], instagram: "https://www.instagram.com/revendaveiculos_sinop/", day: "" },
+
+  // --- CARTEIRA: GIOVANA MATOS (37) ---
+  { id: "2319", owner: "Giovana Matos", store: "M CAR COMERCIO DE VEICULOS LTDA", contact: "Marcos Roberto da Silva Mcar", tags: ["Satisfeito", "Neutro", "segunda-feira"], instagram: "@mcar.ro", day: "Segunda-feira" },
+  { id: "11229", owner: "Giovana Matos", store: "AMERICA AUTOMOVEIS LTDA", contact: "Tiago Zorzi - AMERICA AUTOMOVEIS LTDA", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/americacarros/", day: "Terça-feira" },
+  { id: "11411", owner: "Giovana Matos", store: "RAFHAEL LIMA VEICULOS LTDA", contact: "Rafhael Lima - Central Veículos", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/centralveiculos__/", day: "" },
+  { id: "11520", owner: "Giovana Matos", store: "J Cledeir Bezerra Comercio e Locacao de Veiculos Ltda", contact: "Patricia Borges", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/jcmulticar/", day: "Sexta-feira" },
+  { id: "11618", owner: "Giovana Matos", store: "Mavi Veiculos Ltda.", contact: "Marcos Perazza - Mavi Veiculos Ltda.Negócios", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/mavi.veiculos/", day: "Sexta-feira" },
+  { id: "11756", owner: "Giovana Matos", store: "AUTO HALL MOTORS COMERCIO DE VEICULOS LTDA", contact: "HILAYNO", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/autohall_motors/", day: "Segunda-feira" },
+  { id: "11757", owner: "Giovana Matos", store: "Leao Motors Comercio de Veiculos LTDA", contact: "Fulvio Leão Multimarcas", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/_leaomultimarcas/", day: "Quarta-feira" },
+  { id: "11759", owner: "Giovana Matos", store: "EVIDENCE MOTORS EIRELI", contact: "FREDERICO CONCI", tags: ["Satisfeito", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "11774", owner: "Giovana Matos", store: "PACIFICO VEICULOS E CIA LTDA", contact: "Vanderlei Pacífico - Alvorada Veículos", tags: ["Satisfeito", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "11799", owner: "Giovana Matos", store: "Staff Comercio de Automoveis LTDA", contact: "DANIEL JOSE BERVIAN", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/staffmotors/", day: "Segunda-feira" },
+  { id: "11809", owner: "Giovana Matos", store: "SICCS CARS LTDA", contact: "ADILSON PESSOA DE ARAÚJO", tags: ["Satisfeito", "segunda-feira"], instagram: "", day: "Segunda-feira" },
+  { id: "11819", owner: "Giovana Matos", store: "G3 Veiculos G3 Comercio de Veiculos LTDA", contact: "GLEISON MARQUES ROBAINA", tags: ["Neutro", "Quinta-Feira"], instagram: "https://www.instagram.com/g3veiculostl/", day: "Quinta-feira" },
+  { id: "11821", owner: "Giovana Matos", store: "South Motors", contact: "South Motors", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/southmotorscwb/", day: "Quarta-feira" },
+  { id: "11988", owner: "Giovana Matos", store: "BRESCHI MULTIMARCAS LTDA", contact: "Renato Breschi BMC motors", tags: ["Neutro", "Quinta-Feira"], instagram: "https://www.instagram.com/bmcmotors_oficial/", day: "Quinta-feira" },
+  { id: "14228", owner: "Giovana Matos", store: "ALETRINI MULTIMARCAS LTDA", contact: "Alexsandro Aletrini", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/aletrini_multimarcas/", day: "Quarta-feira" },
+  { id: "16343", owner: "Giovana Matos", store: "DIOGO AUTOMOVEIS LTDA", contact: "Diogo", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com/Diogoautomoveismg/", day: "Terça-feira" },
+  { id: "18772", owner: "Giovana Matos", store: "DIEGO MARANHO GONCALVES DE LIMA", contact: "Diego Maranho | Kingvel Multimarcas", tags: ["Satisfeito", "Terça-Feira"], instagram: "kingvel.multimarcas", day: "Terça-feira" },
+  { id: "18975", owner: "Giovana Matos", store: "G B de CARVALHO COMERCIO E LOCAÇÃO DE VEICULOS", contact: "GABRIEL BORTOLUCCI - Hiperauto", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/hiperautoveiculo/", day: "Segunda-feira" },
+  { id: "19008", owner: "Giovana Matos", store: "SC MOTORS COMERCIO E INTERMEDIAÇÃO DE VEICULOS LTDA", contact: "Gabriel | Karmann Automoveis", tags: ["Neutro", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "19114", owner: "Giovana Matos", store: "Personalitte comércio e intermediações de veiculos ltda epp", contact: "Thiago Diogo", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/Personalitte.veiculos/", day: "Sexta-feira" },
+  { id: "20804", owner: "Giovana Matos", store: "REMA VEICULOS LTDA", contact: "Keila Nogueira | Rema Veículos", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "23539", owner: "Giovana Matos", store: "Osama Motors LTDA", contact: "Alefe Felipe - Osama Motors", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com//", day: "Segunda-feira" },
+  { id: "23548", owner: "Giovana Matos", store: "RL VEICULOS LTDA", contact: "Elisangela de Souza Fidélis", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/rudineiveiculos/", day: "Quarta-feira" },
+  { id: "27648", owner: "Giovana Matos", store: "Movcar Comércio de Veículos LTDA", contact: "Orazio Ferreira | Movcar", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/movcardf/", day: "Terça-feira" },
+  { id: "28030", owner: "Giovana Matos", store: "LG Automoveis LTDA", contact: "Gustavo Barboza", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "28056", owner: "Giovana Matos", store: "L. F. P. CAMARGO & CIA LTDA", contact: "GibaCar - Gilberto e Simone", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/gibamultimarcasquerenciamt/", day: "Quinta-feira" },
+  { id: "28321", owner: "Giovana Matos", store: "Ideal veículos comércio e consignação Ltda.", contact: "Allan Mattar | ADel Veiculos", tags: ["Satisfeito", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "30024", owner: "Giovana Matos", store: "704 Veículos LTDA", contact: "Bruna | 704 VEÍCULOS", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/704veiculosbsb/", day: "Sexta-feira" },
+  { id: "30608", owner: "Giovana Matos", store: "PC Nogueira", contact: "Paulo César e Thauana | Auto +", tags: ["Neutro", "Quarta-Feira"], instagram: "automaisveiculosribeirao", day: "Quarta-feira" },
+  { id: "33948", owner: "Giovana Matos", store: "Mp Auto Camargo e Mota LTDA", contact: "Victor Hugo | MP Auto", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "34109", owner: "Giovana Matos", store: "AF Comércio de Automoveis LTDA", contact: "Felipe A.", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/afautomoveisbotucatu/", day: "Segunda-feira" },
+  { id: "34138", owner: "Giovana Matos", store: "VEÍCULOS PELEGRINELLI LTDA", contact: "Rafael Pelegrinelli", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/pelegrinelliveiculos/", day: "Sexta-feira" },
+  { id: "34914", owner: "Giovana Matos", store: "Effect Motors", contact: "Leandro I Effect Motors", tags: ["Média"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "34974", owner: "Giovana Matos", store: "Alencar Motors Comércio de veículos LTDA", contact: "Andre I Alencar Motors", tags: ["Neutro", "Sexta-Feira"], instagram: "", day: "Sexta-feira" },
+  { id: "38193", owner: "Giovana Matos", store: "Ronaldo Leonardo Alcantara", contact: "Zaya Motors - Ronaldo Leonardo", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/zayamotors/", day: "Segunda-feira" },
+  { id: "47291", owner: "Giovana Matos", store: "P R & Guedes Cia Ltda", contact: "Bruno Mota - Autonorte", tags: ["Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "47332", owner: "Giovana Matos", store: "Rinnovare Comercio de Veiculos LTDA", contact: "Jair Dal’Maso - Dalcar", tags: ["segunda-feira"], instagram: "https://www.instagram.com/Dalcarsinop/", day: "Segunda-feira" },
+
+  // --- CARTEIRA: JENNIFER (42) ---
+  { id: "11518", owner: "Jennifer", store: "Scursone Multimarcas", contact: "Ezequiel Scursone", tags: ["Satisfeito", "Iniciar Plano de Renovação"], instagram: "https://www.instagram.com/scursone_multimarcas/", day: "" },
+  { id: "11613", owner: "Jennifer", store: "M3 VEICULOS LTDA", contact: "Marcos - M3 VEICULOS LTDA", tags: ["Satisfeito", "Neutro", "Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "11750", owner: "Jennifer", store: "A J R de Souza Veículos Eireli", contact: "Artêmio Jesus Reis de Souza", tags: ["Satisfeito", "segunda-feira"], instagram: "", day: "Segunda-feira" },
+  { id: "11758", owner: "Jennifer", store: "BFC AUTO SHOW VEICULOS LTDA", contact: "BFC AUTOSHOW", tags: ["Satisfeito"], instagram: "https://www.instagram.com/bfcautoshow/", day: "Quinta-feira" },
+  { id: "11765", owner: "Jennifer", store: "Mota Soares Veiculos Ltda", contact: "Carlão Automóveis", tags: ["Satisfeito", "Carchat", "Quarta-Feira"], instagram: "https://www.instagram.com/carlao.automoveis/", day: "Quarta-feira" },
+  { id: "11790", owner: "Jennifer", store: "Gomes veículos", contact: "Gomes veículos", tags: ["Satisfeito", "Sexta-Feira"], instagram: "", day: "" },
+  { id: "11802", owner: "Jennifer", store: "LAGO AUTOMOVEIS LTDA", contact: "RONALDO LAGO - LAGO AUTOMOVEIS LTDA", tags: ["Satisfeito", "Sexta-Feira"], instagram: "", day: "Sexta-feira" },
+  { id: "11804", owner: "Jennifer", store: "Esplacar Veiculos LTDA", contact: "BRENDA LOURECHINI - Esplacar Veiculos LTDA", tags: ["Neutro"], instagram: "", day: "" },
+  { id: "11813", owner: "Jennifer", store: "JR VEICULOS LTDA", contact: "JUNIOR MACARIO - JR VEICULOS LTDA", tags: ["Satisfeito", "Carchat", "Quinta-Feira"], instagram: "https://www.instagram.com/jrveiculosqxd/", day: "Quinta-feira" },
+  { id: "14128", owner: "Jennifer", store: "AGM AUTOMOTOPECAS SOBRAL LTDA", contact: "Gustavo Tildes | AGM AUTOMOTOPECAS", tags: ["Neutro", "Insatisfeito"], instagram: "https://www.instagram.com/shinerayce/", day: "" },
+  { id: "15203", owner: "Jennifer", store: "Abraao Car Ltda", contact: "Abraao Junior | Abraao Car", tags: ["Satisfeito", "Carchat", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "16028", owner: "Jennifer", store: "Danilo Pereira da Silva ME", contact: "Lucas Henrique Capistrano Cunha - Danilo Pereira da Silva ME", tags: ["Satisfeito"], instagram: "https://www.instagram.com/automoveisdanilo/", day: "Quarta-feira" },
+  { id: "17213", owner: "Jennifer", store: "W & R Comercio de Veiculos e Servicos LTDA", contact: "WELINGTON (WR VEICULOS)", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/wrveiculosjf/", day: "Quinta-feira" },
+  { id: "17370", owner: "Jennifer", store: "Lopes e Cavalcante Comercio de Veiculos LTDA", contact: "Fabiano Cavalcante", tags: ["Satisfeito"], instagram: "", day: "" },
+  { id: "17449", owner: "Jennifer", store: "BOX 215 COMERCIO DE VEICULOS LTDA.", contact: "Sergio Shimomoto", tags: ["Satisfeito"], instagram: "", day: "" },
+  { id: "17697", owner: "Jennifer", store: "Romeiro Multimarcas Ltda", contact: "Alexandre Romeiro", tags: ["Satisfeito", "Insatisfeito"], instagram: "", day: "Quarta-feira" },
+  { id: "18575", owner: "Jennifer", store: "ITALO AUTOMOVEIS AMERICANA LTDA", contact: "Dino Jeferson Zaparelili", tags: ["Satisfeito", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "19610", owner: "Jennifer", store: "PGP comércio de veículos Ltda.", contact: "Juliana Carrion | Perfil Veículos", tags: ["Satisfeito"], instagram: "https://www.instagram.com/perfil_veiculos_rp/", day: "Quinta-feira" },
+  { id: "26718", owner: "Jennifer", store: "SANTA MARIA PALMAS LTDA", contact: "Bruno Coelho | SANTA MARIA PALMAS", tags: ["Satisfeito"], instagram: "https://www.instagram.com//", day: "Segunda-feira" },
+  { id: "27477", owner: "Jennifer", store: "MARCELO ANDRADE DE DEUS COMERCIO DE VEICULOS", contact: "Marcelo Andrade de Deus", tags: ["Neutro", "Insatisfeito"], instagram: "https://www.instagram.com//", day: "Segunda-feira" },
+  { id: "27736", owner: "Jennifer", store: "DIAMOND VEICULOS LTDA", contact: "Samuel Fernandes Rodovalho - Diamond", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "28210", owner: "Jennifer", store: "VITA MOTORS LTDA", contact: "André Luis Alves | VITA MOTORS", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/vitamotors.veiculos/", day: "Segunda-feira" },
+  { id: "28917", owner: "Jennifer", store: "Panther Motors Multimarcas Ltda", contact: "Matheus | Panther Motors", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "29682", owner: "Jennifer", store: "ASTURIAS MULTIMARCAS COMERCIO DE VEICULOS LTDA", contact: "Leandro Astúrias", tags: ["Satisfeito", "Terça-Feira"], instagram: "", day: "" },
+  { id: "30068", owner: "Jennifer", store: "LRF MULTIMARCAS LTDA", contact: "Ronieryson da Silva | Qualicarro", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/qualicarrodf/", day: "Segunda-feira" },
+  { id: "32655", owner: "Jennifer", store: "AVT Motors", contact: "Thiara | AVT Motors", tags: ["Neutro", "Insatisfeito"], instagram: "", day: "Quarta-feira" },
+  { id: "33401", owner: "Jennifer", store: "Goiânia veículos Ltda", contact: "Divino Cláudio e Tainara", tags: ["Satisfeito", "Carchat", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "33406", owner: "Jennifer", store: "Super Auto Multimarcas LTDA", contact: "Paula Gonzaga, Johran e Rafael", tags: ["Neutro"], instagram: "https://www.instagram.com/superauto.multimarcas/", day: "Quarta-feira" },
+  { id: "38191", owner: "Jennifer", store: "Camargo Multimarcas Ltda", contact: "Sergio Pedro Camargo", tags: ["Neutro", "segunda-feira"], instagram: "Camargomultimarcasoficial", day: "Segunda-feira" },
+  { id: "41418", owner: "Jennifer", store: "JP COMERCIO DE VEICULOS LTDA", contact: "Antonio e Jairo", tags: ["Neutro", "segunda-feira"], instagram: "https://www.instagram.com/jpveiculosjnce/", day: "Segunda-feira" },
+  { id: "42174", owner: "Jennifer", store: "P C DO CARMO FILHO VEICULOS", contact: "Paulo Cassiano do Carmo Filho", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/carrosonlineoficial/", day: "Sexta-feira" },
+  { id: "42622", owner: "Jennifer", store: "GUERRA MOTORS LTDA", contact: "Guerra motors", tags: ["PAUSADO"], instagram: "", day: "" },
+  { id: "43445", owner: "Jennifer", store: "SAMUEL SHOP CAR LTDA", contact: "Samuel Rodrigues | Samuel Shop Car", tags: ["Neutro", "Carchat", "segunda-feira"], instagram: "https://www.instagram.com//", day: "Segunda-feira" },
+  { id: "44776", owner: "Jennifer", store: "JFN COMERCIO DE VEICULOS E INTERMEDIACAO DE NEGOCIOS LTDA", contact: "Wellington", tags: ["Neutro", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "45041", owner: "Jennifer", store: "RECIFE CENTER AUTOMOVEIS LTDA", contact: "Marcos oliveira | Recife Center", tags: ["Neutro", "Carchat", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "45284", owner: "Jennifer", store: "BOSS MOTORS VEICULOS LTDA", contact: "Arthuro Lopes", tags: ["Neutro", "segunda-feira"], instagram: "", day: "Terça-feira" },
+  { id: "45565", owner: "Jennifer", store: "AUTO X VEICULOS MULTIMARCAS LTDA", contact: "ANTONIO NIVALDO ROLIM RIBEIRO DE SOUSA", tags: ["segunda-feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "46617", owner: "Jennifer", store: "Auto Mais Veiculos Multimarcas LTDA", contact: "Gustavo Peris Lima", tags: [], instagram: "https://www.instagram.com//", day: "" },
+  { id: "46637", owner: "Jennifer", store: "ACICAR VEICULOS LTDA", contact: "Wiliam Autocar", tags: ["segunda-feira"], instagram: "", day: "Segunda-feira" },
+  { id: "47254", owner: "Jennifer", store: "Luis Motors Multimarcas LTDA", contact: "Adriane", tags: ["Média", "segunda-feira"], instagram: "https://www.instagram.com//", day: "Segunda-feira" },
+  { id: "47383", owner: "Jennifer", store: "GIOVANI VEICULOS LTDA", contact: "EDILENE", tags: [], instagram: "https://www.instagram.com/giovaniveiculos/", day: "" },
+  { id: "47464", owner: "Jennifer", store: "BOAZ MOTORS MULTIMARCAS LTDA", contact: "Bruno - Boaz Motors", tags: ["Média"], instagram: "", day: "Terça-feira" },
+
+  // --- CARTEIRA: MARIANA (46) ---
+  { id: "11153", owner: "Mariana", store: "RENOIR COMERCIO DE VEICULOS LTDA", contact: "Renoir Junior | Lite Car - RN", tags: ["Neutro", "Sexta-Feira"], instagram: "https://www.instagram.com/litecar.rn/", day: "" },
+  { id: "17982", owner: "Mariana", store: "Faria Multimarcas LTDA", contact: "Jefferson Faria | Faria Multimarcas", tags: ["Insatisfeito"], instagram: "https://www.instagram.com/Faria_multimarcas/", day: "" },
+  { id: "18781", owner: "Mariana", store: "ISABEL CRISTINA MACEDO DE AQUINO LTDA", contact: "Pedro Henrique Macedo de Aquino| Mastercard", tags: ["Neutro", "Quarta-Feira"], instagram: "https://www.instagram.com/mastercarmultimarcas/", day: "Quarta-feira" },
+  { id: "23459", owner: "Mariana", store: "R. DE NORONHA LTDA", contact: "YASMIN MANCHINI DE NORONHA - R. DE NORONHA LTDA", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/interiorautomoveis/", day: "Quinta-feira" },
+  { id: "23598", owner: "Mariana", store: "K2 Motors Com de Veiculos Ltda", contact: "Wagner Messi | K2 Motors", tags: ["Insatisfeito", "SEM RESULTADOS", "+ ATENÇÃO", "Não vai renovar"], instagram: "https://www.instagram.com/k2_veiculos/", day: "" },
+  { id: "23930", owner: "Mariana", store: "UZ Veículos", contact: "Fabricio |UZ Veículos", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/uz_veiculos", day: "Terça-feira" },
+  { id: "24465", owner: "Mariana", store: "GARAGEM COMERCIO VAREJISTA DE VEICULOS LTDA", contact: "Tiago da Silva | GARAGEM COMERCIO VAREJISTA DE VEICULOS LTDA", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/garagemveiculos19/", day: "segunda-feira" },
+  { id: "25803", owner: "Mariana", store: "P4 Veiculos LTDA", contact: "Paulo Cesar | P4 Veículos", tags: ["Neutro", "SEM RESULTADOS", "+ ATENÇÃO", "Terça-Feira", "Não vai renovar"], instagram: "https://www.instagram.com/p4.veiculos/", day: "Terça-feira" },
+  { id: "26033", owner: "Mariana", store: "ROCHA MOTORS LTDA", contact: "Rodrigo Santos Rocha | Rocha Motors", tags: ["Satisfeito", "Neutro", "Quinta-Feira"], instagram: "rochamotorsmt", day: "Quinta-feira" },
+  { id: "26446", owner: "Mariana", store: "FABIO PEREIRA GONCALVES", contact: "Fabio Pereira Gonçalves | Fábio Veículos", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "27449", owner: "Mariana", store: "IVEL COMÉRCIO DE AUTOMÓVEIS LTDA", contact: "Ivan Luiz Schweder | Ivel Automóveis", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "29243", owner: "Mariana", store: "Filipe Muniz e cia Ltda", contact: "Filipe Muniz | Revolução automóveis", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/revolucao_automoveis/", day: "Quarta-feira" },
+  { id: "37494", owner: "Mariana", store: "V8MULTIMARCAS LTDA", contact: "Mateus Ferri| V8 Multimarcas LTDA", tags: ["Satisfeito"], instagram: "https://www.instagram.com/v8_multimarcasrs/", day: "Quarta-feira" },
+  { id: "38196", owner: "Mariana", store: "EPC AUTOMOTIVE LTDA", contact: "Elton | Da Cunha Multimarcas", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/dacunha.multimarcas", day: "Sexta-feira" },
+  { id: "38317", owner: "Mariana", store: "Auto Top Veiculos", contact: "Rafael Marcelino| Auto Top Veículos", tags: ["Neutro", "Quinta-Feira"], instagram: "https://www.instagram.com/autopveiculosjundiai", day: "Quinta-feira" },
+  { id: "38580", owner: "Mariana", store: "PEPE COMERCIO DE VEICULOS LTDA", contact: "Pedro| PEPE COMERCIO DE VEÍCULOS", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com/pepeveiculos/", day: "Terça-feira" },
+  { id: "38656", owner: "Mariana", store: "MAGNO E OLIVEIRA VEICULOS LTDA", contact: "Thiago Magno| CAR BOSS MULTIMARCAS", tags: ["Neutro", "Quarta-Feira"], instagram: "https://www.instagram.com//carboss.es", day: "Quarta-feira" },
+  { id: "38745", owner: "Mariana", store: "DM MARQUES VEICULOS", contact: "Douglas Machado| DM MARQUES VEÍCULOS", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com/douglas.autocar/", day: "Terça-feira" },
+  { id: "39019", owner: "Mariana", store: "Forte Veículos Ltda", contact: "José Roberto Penaforte Viana filho | Forte Veículos", tags: ["Neutro", "Quinta-Feira"], instagram: "https://www.instagram.com/forte_veiculos_cachoeiro/", day: "Quinta-feira" },
+  { id: "39463", owner: "Mariana", store: "RODRIGAO VEICULOS LTDA", contact: "Rodrigo Henriques dos Santos| RODRIGAO VEÍCULOS", tags: ["Alta", "Quarta-Feira"], instagram: "https://www.instagram.com/rodrigao_seminovos/", day: "Quarta-feira" },
+  { id: "39509", owner: "Mariana", store: "Caparao Automóveis LTDA", contact: "Evandro da Silva Delprete |Sebastião Caparaó automóveis", tags: ["Média", "Quarta-Feira"], instagram: "https://www.instagram.com//caparaoautomoveis", day: "Quarta-feira" },
+  { id: "39747", owner: "Mariana", store: "Junior Motos Jr Motos LTDA", contact: "Deborah Louredo Lima| Junior Motos Jr Motos", tags: ["Neutro", "Sexta-Feira"], instagram: "https://www.instagram.com/jrmotos.es/", day: "Sexta-feira" },
+  { id: "39815", owner: "Mariana", store: "Brasil Seminovos LTDA", contact: "Tercio Conserva| Brasil Seminovos", tags: ["Neutro", "Sexta-Feira"], instagram: "https://www.instagram.com/brasil.seminovos/", day: "Sexta-feira" },
+  { id: "39985", owner: "Mariana", store: "Nova Comércio de Veiculos de Lins Ltda", contact: "Henrique Sanches| Nova Multimarcasrique Said", tags: ["Neutro", "Quarta-Feira"], instagram: "https://www.instagram.com/novamultimarcas/", day: "Quarta-feira" },
+  { id: "40387", owner: "Mariana", store: "RD PESSOA VEICULOS E ESTACIONAMENTO LTDA", contact: "Rodrigo Assis Pessoa| Roma Veículos", tags: ["Média", "segunda-feira"], instagram: "https://www.instagram.com/romaveiculosuberaba/", day: "segunda-feira" },
+  { id: "40562", owner: "Mariana", store: "SMART VEICULOS UBERABA LTDA", contact: "Fabiano e Maurilio| SMART VEICULOS UBERABA", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com/smartveiculosuberaba/", day: "Terça-feira" },
+  { id: "41382", owner: "Mariana", store: "HM MOTORS LTDA", contact: "Luiz |Henrique Motos", tags: ["Satisfeito", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "42309", owner: "Mariana", store: "TITANIUM MOTORS COMERCIO DE VEICULOS LTDA", contact: "Lucas Azevedo|TITANIUM MOTORS", tags: ["SEM RESULTADOS", "+ ATENÇÃO", "segunda-feira"], instagram: "https://www.instagram.com/titaniummotors", day: "" },
+  { id: "42650", owner: "Mariana", store: "BY CARS TATUAPE MULTIMARCAS LTDA", contact: "Rafael Bertocco|RB Multimarcas", tags: ["Neutro", "Carchat", "Quinta-Feira", "Fenauto 2025"], instagram: "https://www.instagram.com/rbmultimarcas.sp/", day: "Quinta-feira" },
+  { id: "42656", owner: "Mariana", store: "BELINO VEICULOS LTDA", contact: "Carlos| Belino veículos", tags: ["Neutro", "Fenauto 2025"], instagram: "https://www.instagram.com/belinoveiculosba/", day: "" },
+  { id: "42672", owner: "Mariana", store: "JOSAE MULTIMARCAS LTDA", contact: "Samuel|josaemultimarcasfranca", tags: ["Terça-Feira"], instagram: "https://www.instagram.com/josaeoficial/", day: "Sexta-feira" },
+  { id: "43453", owner: "Mariana", store: "LUIZ ALVES DA SILVA FILHO LTDA", contact: "Luiz alves da silva filho| DAVICAR AUTOMOVEIS", tags: ["Terça-Feira"], instagram: "https://www.instagram.com/davicarautomoveis/", day: "Terça-feira" },
+  { id: "43460", owner: "Mariana", store: "CONCESSIONARIA ATIVA COMERCIO DE VEICULOS LTDA", contact: "Renato Ramos Freire e Daniel Ferreira Mauadie | Ativa Autos", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/ativaautomoveis?igsh=MWsyYTRvMDA3M281MA%3D%3D", day: "Terça-feira" },
+  { id: "43529", owner: "Mariana", store: "LIFE CAR SERVICOS LTDA", contact: "Leonardo Duarte Girão|Life Car Veículos", tags: ["Neutro", "Quinta-Feira"], instagram: "https://www.instagram.com/lifecar_veiculos?igsh=MXZwajJqdHNkNmR3dg%3D%3D", day: "Quinta-feira" },
+  { id: "43807", owner: "Mariana", store: "RNC COMERCIO DE VEICULOS LTDA", contact: "Wanderson Nunues| RNC VEÍCULOS", tags: [], instagram: "https://www.instagram.com/nunes_automoveis?igsh=cmFuOGRqdWRnaHN4", day: "Quinta-feira" },
+  { id: "43869", owner: "Mariana", store: "IDEAL VEICULOS COMERCIO E INTERMEDIACOES DE VEICULOS LTDA", contact: "Elizabeth,Filipe, Tiago | Ideal Veículos", tags: ["Quinta-Feira"], instagram: "https://www.instagram.com/idealmultimarcasgv/", day: "Quinta-feira" },
+  { id: "44096", owner: "Mariana", store: "IPUTINGA PRIME VEICULOS LTDA", contact: "Emmanuel Nunes pereira| IPUTINGA PRIME VEICULOS", tags: ["segunda-feira"], instagram: "https://www.instagram.com/iputingaprime?igsh=aWJucXk4dDdxbWIx&utm_source=qr", day: "segunda-feira" },
+  { id: "44294", owner: "Mariana", store: "PAULO CAMARGO DE QUADROS & CIA LTDA", contact: "Paulo Camargo de Quadros| Auto Center Veículos", tags: ["Alta", "Terça-Feira"], instagram: "https://www.instagram.com/autocenterveiculoscdr/", day: "Terça-feira" },
+  { id: "45289", owner: "Mariana", store: "FERREIRA MATTOS VEICULOS LTDA", contact: "Leonardo Francisco de Souza Mattos | Auto norte veículos", tags: ["SEM RESULTADOS", "+ ATENÇÃO", "Sexta-Feira"], instagram: "https://www.instagram.com/autonorteveiculos/", day: "Sexta-feira" },
+  { id: "45384", owner: "Mariana", store: "Exchange Motors Comércio de Veículos LTDA", contact: "Daniel| Exchange Motors - Exchange Motors Com. Import. Veiculos LTDA.", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/exchangemotors/", day: "Quinta-feira" },
+  { id: "46493", owner: "Mariana", store: "P4 VEICULOS COMERCIAL LTDA", contact: "Paulo e Ana Paula | P4 VEICULOS", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com//p4veiculosjundiai", day: "Quinta-feira" },
+  { id: "46579", owner: "Mariana", store: "SOPHIA HELLEN VIDAL DE LIMA", contact: "Francisco Kindermann | Shinerayelectricoros", tags: ["segunda-feira"], instagram: "https://www.instagram.com/shinerayelectricoros?igsh=MXZ6aTc2NnNnZzg2cw%3D%3D&utm_source=qr", day: "segunda-feira" },
+  { id: "47239", owner: "Mariana", store: "L. T. de Oliveira Carvalho LTDA", contact: "Fernando e Laryssa| Fernando Veículos", tags: ["Média", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "47263", owner: "Mariana", store: "SA VEICULOS LTDA", contact: "Carlos Alexandre wachtmann| SA Veículos", tags: ["Sexta-Feira"], instagram: "", day: "Sexta-feira" },
+  { id: "47423", owner: "Mariana", store: "CATATAU AUTOMOVEIS LTDA EPP", contact: "Emerson Alves Teixeira| Catatau Veiculos", tags: ["Terça-Feira"], instagram: "", day: "" },
+  { id: "47609", owner: "Mariana", store: "DEMP MOTORS LTDA.", contact: "DAVID| DEMP MOTORS", tags: ["Quarta-Feira"], instagram: "https://www.instagram.com/dempmotors/", day: "" },
+
+  // --- CARTEIRA: RAISSA MAYRA (41) ---
+  { id: "11148", owner: "Raissa Mayra", store: "COMERCIO E REPRESENTACAO NATOCAR LTDA", contact: "Iran Teixeira Ramos | NATO CAR", tags: ["Satisfeito", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "15557", owner: "Raissa Mayra", store: "NOVA ALTERNATIVA VEICULOS LTDA", contact: "Natan - Nova Alternativa", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com/novaalternativaveiculos/", day: "Terça-feira" },
+  { id: "23596", owner: "Raissa Mayra", store: "RODRIGUES E MARCON VEICULOS LTDA", contact: "Eduardo I Marcon", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/marconveiculos?igsh=MTR4anI3bnd5em9yag==", day: "Quarta-feira" },
+  { id: "24300", owner: "Raissa Mayra", store: "ALEXANDRE AUTOMOVEIS LTDA", contact: "Léo | Alexandre Automóveis", tags: ["Satisfeito", "Carchat", "Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "24332", owner: "Raissa Mayra", store: "Batista Pedroso Comercio de Veículos LTDA", contact: "Daniel Rodrigues | Automax Sumaré", tags: ["Neutro", "Carchat"], instagram: "https://www.instagram.com/automax.sumare/", day: "Terça-feira" },
+  { id: "27746", owner: "Raissa Mayra", store: "Santiago e Souza Ltda", contact: "Marcio Leandro Santiago | Trevo Automóveis", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/trevoautomoveisrs/", day: "Quinta-feira" },
+  { id: "30653", owner: "Raissa Mayra", store: "TONNY MOTORS COMÉRCIO DE VEICULOS LTDA", contact: "Matheus | Tonny Motors", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/tonnymotors/", day: "Quarta-feira" },
+  { id: "35388", owner: "Raissa Mayra", store: "auto play veículos", contact: "Juan Silva Figueiredo | Auto Play", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "36474", owner: "Raissa Mayra", store: "X10 MOTORS", contact: "Bruno Macedo e Moises | X10 MOTORS", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "37340", owner: "Raissa Mayra", store: "vassoura  comércio de veículos  LTDA", contact: "Iasmim | Vassoura Veículos", tags: ["Satisfeito", "Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "37590", owner: "Raissa Mayra", store: "Pouso Motors", contact: "Pouso Motors | Cledenilson Rodrigues", tags: ["Satisfeito", "Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "38181", owner: "Raissa Mayra", store: "Chamorro Veículos", contact: "Rafael Chamorro | Chamorro Veículos", tags: ["Satisfeito", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "38198", owner: "Raissa Mayra", store: "RAFAGNIN MOTORS LTDA", contact: "Rafagnin Motors | Rafael Rafagnin", tags: ["Insatisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/prmotors1/", day: "Quinta-feira" },
+  { id: "38204", owner: "Raissa Mayra", store: "Abreu Motors comercio locacao e intermediacao de vendas Ltda", contact: "Thales Alexandre | Abreu Motors", tags: ["Satisfeito", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "38254", owner: "Raissa Mayra", store: "GLA multimarcas LTDA", contact: "Leonardo Giatte | Gla Multimarcas", tags: ["Satisfeito", "Quinta-Feira"], instagram: "glamultimarcas_", day: "Terça-feira" },
+  { id: "38269", owner: "Raissa Mayra", store: "Renova Multimarcas e Corretora de Seguros LTDA", contact: "Reginaldo Felicio | Lilian | Renova Multimarcas", tags: ["Neutro", "segunda-feira"], instagram: "@renova.multimarcas", day: "segunda-feira" },
+  { id: "38805", owner: "Raissa Mayra", store: "R.v. Comercio e Locacao de Automoveis LTDA", contact: "Reginaldo Vasconcelos | Selection Automóveis", tags: ["Satisfeito", "Carchat", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "39452", owner: "Raissa Mayra", store: "cruz veículos Ltda", contact: "Deyvison cruz | CRUZ VEICULOS", tags: ["Satisfeito", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "39573", owner: "Raissa Mayra", store: "NOVA ROMA VEÍCULOS LTDA", contact: "Jackelson Romão | NOVA ROMA VEÍCULOS", tags: ["Satisfeito", "Carchat", "Quarta-Feira"], instagram: "Romao Veiculos", day: "Quarta-feira" },
+  { id: "39826", owner: "Raissa Mayra", store: "Zero Kilometro Automoveis LTDA", contact: "KIKO | Meu Zero Kilometro Automóveis", tags: ["Insatisfeito", "Carchat", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "39865", owner: "Raissa Mayra", store: "VIVA MOTORS LTDA", contact: "Vinícius Mota | VIVA MOTORS", tags: ["Neutro", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "41012", owner: "Raissa Mayra", store: "Madricar Automoveis Ltda", contact: "Guilherme | Madricar Automóveis", tags: ["Satisfeito", "Carchat", "Terça-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "41116", owner: "Raissa Mayra", store: "GARAGEM DO NELSINHO COMERCIO DE VEICULOS LTDA", contact: "Nelson borges I GARAGEM DO NELSINHO", tags: ["Satisfeito", "FENAUTO", "Carchat", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "41136", owner: "Raissa Mayra", store: "TORK AUTOMOVEIS LTDA", contact: "Thiago dourado | Tork Automóveis", tags: ["Satisfeito", "FENAUTO", "Carchat", "segunda-feira"], instagram: "", day: "Terça-feira" },
+  { id: "41933", owner: "Raissa Mayra", store: "COMERCIAL MOTOSHOPPING S J DOS CAMPOS LTDA", contact: "Enso Roberto | Moto Shopping Suzuki", tags: ["Satisfeito", "FENAUTO", "Carchat", "Quarta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "42097", owner: "Raissa Mayra", store: "LUANA DE SOUZA GOMES AUTOMOVEIS LTDA", contact: "Luana Gomes | GS Automóveis", tags: ["Satisfeito", "FENAUTO", "Carchat", "Terça-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "42443", owner: "Raissa Mayra", store: "E G SANTANA COMERCIO DE VEICULOS LTDA - ME", contact: "Elton Gomes I Elite Car", tags: ["Satisfeito", "FENAUTO", "Carchat", "Terça-Feira"], instagram: "https://www.instagram.com/Elite car multimarcas Colatina/", day: "Terça-feira" },
+  { id: "42665", owner: "Raissa Mayra", store: "AHR CONSIGNADO LTDA", contact: "Henrique I Station Motors BH", tags: ["Insatisfeito", "FENAUTO", "Carchat", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "44086", owner: "Raissa Mayra", store: "EMERSON ALLAN VEICULOS LTDA", contact: "Emerson Allan | Allan Corretora Multimarcas", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/allancorretoramultimarcas/", day: "segunda-feira" },
+  { id: "44106", owner: "Raissa Mayra", store: "AUTOSHOW SELECTION LTDA", contact: "Osvaldo | Maxximum Automóveis", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "44812", owner: "Raissa Mayra", store: "Autoelite Veiculos Ltda", contact: "Jose Neto | Auto Elite", tags: ["Neutro", "segunda-feira"], instagram: "https://www.instagram.com/auto_elite_veiculos?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==", day: "segunda-feira" },
+  { id: "44946", owner: "Raissa Mayra", store: "Portal da Revenda Veiculos LTDA", contact: "Paulo Sergio | portal da revenda", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com//", day: "segunda-feira" },
+  { id: "44979", owner: "Raissa Mayra", store: "CDS COMERCIO DE VEICULOS AUTOMOTORES LTDA", contact: "Joelson Penido | Rondocar Veículos", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/rondocarveiculos?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==", day: "Terça-feira" },
+  { id: "45575", owner: "Raissa Mayra", store: "RIONORTE COMERCIO DE VEICULOS LTDA", contact: "Hermando | Seminovos Rionorte", tags: ["Neutro", "segunda-feira"], instagram: "https://www.instagram.com//", day: "segunda-feira" },
+  { id: "45617", owner: "Raissa Mayra", store: "BINAUTO AGENCIAMENTO DE VEICULOS LTDA", contact: "Nicolas | Binauto Veículos", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/binautoveiculos?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==", day: "Quarta-feira" },
+  { id: "45785", owner: "Raissa Mayra", store: "FP Veiculos Multimarcas", contact: "Luiz | FP veículos multimarcas", tags: ["Carchat", "segunda-feira"], instagram: "https://www.instagram.com/fpmultimarcasofc?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==", day: "segunda-feira" },
+  { id: "45974", owner: "Raissa Mayra", store: "CASE COMERCIO E VAREJO LTDA", contact: "Josinha Borges | IA Veículos", tags: ["Neutro", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "46041", owner: "Raissa Mayra", store: "RIASA EMPREENDIMENTOS LTDA", contact: "Fabio | Autobahn Veículos", tags: ["Satisfeito", "Carchat", "segunda-feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "46151", owner: "Raissa Mayra", store: "KAYO VEICULOS LTDA", contact: "Kayo | Kayo Veículos", tags: ["Satisfeito", "Carchat", "segunda-feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "46652", owner: "Raissa Mayra", store: "ALVARO A MACHADO LTDA", contact: "Rosi e Álvaro Alencar | Prime Automóveis", tags: [], instagram: "https://www.instagram.com//", day: "segunda-feira" },
+  { id: "47346", owner: "Raissa Mayra", store: "SANTOS E BARROS LTDA", contact: "Lucas Santos | Gran Car Multimarcas", tags: [], instagram: "https://www.instagram.com/grancar_multimarcas?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==", day: "segunda-feira" },
+
+  // --- CARTEIRA: THAÍS GONÇALVES (41) ---
+  { id: "11214", owner: "Thaís Gonçalves", store: "Smart carros", contact: "Fabio Pontoglio Cristovão | Smart carros", tags: ["Satisfeito", "Média", "Quinta-Feira"], instagram: "https://www.instagram.com/smart_carros/", day: "Quinta-feira" },
+  { id: "15129", owner: "Thaís Gonçalves", store: "Sf santos veículos Ltda", contact: "Fábio | Pretim Veículos", tags: ["Neutro", "Baixa", "Terça-Feira"], instagram: "@pretimveiculos", day: "Terça-feira" },
+  { id: "21121", owner: "Thaís Gonçalves", store: "Pescio & Pescio Ltda", contact: "Misael Pescio Junior | Correauto VW", tags: ["Neutro", "Baixa", "Sexta-Feira", "Não vai renovar"], instagram: "https://www.instagram.com/correauto/", day: "" },
+  { id: "21993", owner: "Thaís Gonçalves", store: "Dm automóveis veículos eireli", contact: "Diogo Maturano Neto | DM Automóveis", tags: ["Neutro", "Média", "Quarta-Feira", "Iniciar Plano de Renovação"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "23546", owner: "Thaís Gonçalves", store: "REVENDOAUTO REVENDA DE AUTOMÓVEIS LIMITADA", contact: "Claudio Oliveira | Reveauto", tags: ["Satisfeito", "Alta", "Quinta-Feira", "Iniciar Plano de Renovação"], instagram: "https://www.instagram.com/reveautomultimarcas/", day: "Quinta-feira" },
+  { id: "23599", owner: "Thaís Gonçalves", store: "TKS VEICULOS LTDA", contact: "Thiago Santos - TKS Veículos LTDA", tags: ["Neutro", "segunda-feira"], instagram: "https://www.instagram.com/tks_veiculos/", day: "segunda-feira" },
+  { id: "24077", owner: "Thaís Gonçalves", store: "RT Martins Comércio de Veículos LTDA", contact: "Thiago | Martins Carros", tags: ["Neutro", "Média", "Quarta-Feira", "Iniciar Plano de Renovação"], instagram: "https://www.instagram.com/martinscarros/", day: "Quarta-feira" },
+  { id: "29511", owner: "Thaís Gonçalves", store: "JCPALERMO COMÉRCIO DE VEÍCULOS LTDA", contact: "Maxwel Racca | ASGARD VEICULOS", tags: ["Satisfeito", "Alta", "Quinta-Feira"], instagram: "https://https://www.instagram.com/asgardveiculos/www.instagram.com/asgardveiculos/", day: "Quinta-feira" },
+  { id: "32275", owner: "Thaís Gonçalves", store: "A D M Veiculos A. F. Bonfim - Veiculos", contact: "Claudia | ADM Veículos A. F. Bonfim - Veículos", tags: ["Neutro", "Média", "Terça-Feira"], instagram: "https://www.instagram.com/admveiculos/", day: "Terça-feira" },
+  { id: "33383", owner: "Thaís Gonçalves", store: "Celio Motors LTDA", contact: "Célio Pereira Rosa I Célio Motors", tags: ["Satisfeito", "Alta", "Quinta-Feira"], instagram: "https://www.instagram.com/celiomotors?igsh=b3NjZm0yc2E1MDBs", day: "" },
+  { id: "34174", owner: "Thaís Gonçalves", store: "Toso Premium LTDA", contact: "Marcus Scauri | Toso Premium", tags: ["Neutro", "Média", "Quarta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "37851", owner: "Thaís Gonçalves", store: "PPL Comércio de Veículos Ltda", contact: "Marcos Pessoa | Facecar Multimarcas", tags: ["Satisfeito", "Alta", "Sexta-Feira"], instagram: "https://www.instagram.com/facecarmultimarcas/", day: "Sexta-feira" },
+  { id: "38183", owner: "Thaís Gonçalves", store: "MM Autocar", contact: "Rodrigo Molon | MM Autocar", tags: ["Satisfeito", "Alta", "Carchat", "Quarta-Feira"], instagram: "https://www.instagram.com/mmautocar", day: "Quarta-feira" },
+  { id: "38200", owner: "Thaís Gonçalves", store: "JESNER FELIPE TELLES VEICULOS", contact: "Aline Telles | Jesner Motors", tags: ["Satisfeito", "Média", "Terça-Feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "38212", owner: "Thaís Gonçalves", store: "Brasil 500 Comercio de Veiculos LTDA", contact: "Adilson Costa | Forza Motors", tags: ["Satisfeito", "Média", "Carchat", "Terça-Feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "38272", owner: "Thaís Gonçalves", store: "PEREIRA & AMADIO LTDA", contact: "Roberto Amadio | Lexus MOTORS", tags: ["Satisfeito", "Alta", "Carchat", "Terça-Feira"], instagram: "https://www.instagram.com/lexusmotorslimeira", day: "Sexta-feira" },
+  { id: "39307", owner: "Thaís Gonçalves", store: "CESAR A. A. PINHEIRO VEICULOS ME", contact: "César Pinheiro | Texas veículos", tags: ["Satisfeito", "Carchat", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "39742", owner: "Thaís Gonçalves", store: "Stela Motos Premium", contact: "Stela Raymundo Silva | Brasil Motos", tags: ["Satisfeito", "Média", "segunda-feira"], instagram: "https://www.instagram.com//", day: "segunda-feira" },
+  { id: "40114", owner: "Thaís Gonçalves", store: "Flow Veiculos Ltda", contact: "Flow Veículos | Rafael e Hellen", tags: ["Neutro", "Média", "Carchat", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "41072", owner: "Thaís Gonçalves", store: "AUTOGIRO COMERCIO DE VEICULOS LTDA", contact: "Fernando Sanches | Auto Giro Veículos", tags: ["Neutro", "Alta", "Terça-Feira"], instagram: "https://www.instagram.com/autogirosm/", day: "" },
+  { id: "41359", owner: "Thaís Gonçalves", store: "BARELA E DURANTE AUTOMOVEIS LTDA", contact: "Marcos Barela I AM Multimarcas", tags: ["Neutro", "Média", "Sexta-Feira"], instagram: "https://www.instagram.com/ammultimarcascco/", day: "Sexta-feira" },
+  { id: "41676", owner: "Thaís Gonçalves", store: "GUILHERME MULTIMARCAS LTDA", contact: "Guilherme | GT Multimarcas", tags: ["Satisfeito", "Alta", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "42753", owner: "Thaís Gonçalves", store: "SEU CARRO PE COMERCIO DE VEICULOS LTDA", contact: "Igor Rafael | Seu Carro PE", tags: ["Satisfeito", "Alta", "Carchat", "Terça-Feira"], instagram: "https://www.instagram.com/seucarrope", day: "Quarta-feira" },
+  { id: "43341", owner: "Thaís Gonçalves", store: "AUTO SHOP MULTIMARCAS LTDA", contact: "Charles | Autoshop Multimarcas", tags: ["Satisfeito", "Alta", "Quinta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "44103", owner: "Thaís Gonçalves", store: "FILIPE FERRAZ ESTAVARENGO", contact: "Filipe Ferraz Estavarengo | Ferraz Veículos Jundiaí", tags: ["Satisfeito", "Neutro", "Terça-Feira"], instagram: "", day: "" },
+  { id: "44493", owner: "Thaís Gonçalves", store: "SUPREMA SEMINOVOS", contact: "Gilson Lemos Viana | Suprema Seminovos", tags: ["Satisfeito", "Alta", "segunda-feira"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "44604", owner: "Thaís Gonçalves", store: "JOSIMAR DE CASTRO CARDOSO LTDA", contact: "Josimar | Josimar Veículos", tags: ["Neutro", "Média", "Carchat", "Quarta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "44616", owner: "Thaís Gonçalves", store: "Não foi possível obter a razão social deste CNPJ", contact: "Carlos e Marcia | Stock Fácil", tags: ["Satisfeito", "Alta", "Carchat"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "44854", owner: "Thaís Gonçalves", store: "GARAGE 4 MOTORS LTDA", contact: "Jhonny Escolastica | Garage 4 Motors", tags: ["Satisfeito", "Alta", "Carchat"], instagram: "", day: "" },
+  { id: "44929", owner: "Thaís Gonçalves", store: "R. F. ROCCHO - VEICULOS", contact: "Ricardo Roccho | Rocco Automóveis", tags: ["Satisfeito", "Alta", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "45150", owner: "Thaís Gonçalves", store: "COMPANY IMPORTS COMERCIO DE VEICULOS LTDA", contact: "Roberto Coito & Thailiny | COMPANY IMPORTS", tags: ["Satisfeito", "Alta", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "45341", owner: "Thaís Gonçalves", store: "D DONATO I FREIRE", contact: "David Donato | Donauto Multimarcas", tags: ["Satisfeito", "Alta", "Terça-Feira"], instagram: "https://www.instagram.com/donautomultimarcas/", day: "" },
+  { id: "45544", owner: "Thaís Gonçalves", store: "SOVEPE VEICULOS LTDA", contact: "João Victor de M. Marinho | Sovepe Veículos", tags: ["Satisfeito", "Alta", "Carchat", "Quarta-Feira"], instagram: "SOVEPEVEICULOS", day: "" },
+  { id: "45675", owner: "Thaís Gonçalves", store: "J.M.S. SERVICOS LTDA", contact: "João Batista | Riocar Veículos", tags: ["Satisfeito", "Alta", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quarta-feira" },
+  { id: "45985", owner: "Thaís Gonçalves", store: "AUTO SHOPPING DA CIDADE LTDA", contact: "Jose | Autoshopping da Cidade", tags: ["Satisfeito", "Alta", "Carchat"], instagram: "", day: "" },
+  { id: "46038", owner: "Thaís Gonçalves", store: "3JM VEICULOS LTDA", contact: "Jonatas Aguiar Canuto | UAI Veículos", tags: ["Satisfeito", "Alta", "Carchat"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "46190", owner: "Thaís Gonçalves", store: "ROMA COMERCIO DE VEICULOS LTDA", contact: "Leonardo | Roma Veículos", tags: ["Satisfeito", "Alta", "Carchat", "Terça-Feira"], instagram: "", day: "" },
+  { id: "46524", owner: "Thaís Gonçalves", store: "MAPRI COMERCIO DE VEICULOS LTDA", contact: "Priscilla e Caio | Mapri Veículos", tags: ["Satisfeito", "Alta", "Carchat", "Terça-Feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "46576", owner: "Thaís Gonçalves", store: "RS VEICULOS LTDA", contact: "Roberto Carvalho | RS Veículos", tags: ["Satisfeito", "Alta", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "47235", owner: "Thaís Gonçalves", store: "MARCAO VEICULOS LTDA", contact: "Eduardo | Marcão Veículos LTDA", tags: ["Satisfeito", "Média", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "" },
+  { id: "47468", owner: "Thaís Gonçalves", store: "SPEED CAR VEICULOS LTDA", contact: "José Rodrigues | Speed Car Veículos", tags: ["Satisfeito", "Alta", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "" },
+
+  // --- CARTEIRA: THAIS CAMILO (29) ---
+  { id: "38382", owner: "Thais Camilo", store: "Mondina Comércio de Veículos LTDA", contact: "João | Mondina Veículos", tags: ["Satisfeito", "Quinta-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "39837", owner: "Thais Camilo", store: "JAC REVENDA DE VEICULOS LTDA", contact: "Douglas I Jac Veículos", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "40051", owner: "Thais Camilo", store: "PLANAUTO SEMINOVOS COMERCIO DE VEICULOS LTDA", contact: "João Vitor I PlanAuto Seminovos", tags: ["Insatisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/planautoseminovos_df/followers/mutualOnly", day: "Quarta-feira" },
+  { id: "40366", owner: "Thais Camilo", store: "BARCELOS & BARCELOS VEICULOS LTDA", contact: "Kenio barcelos de camargos | DK VEÍCULOS", tags: ["Satisfeito", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "40585", owner: "Thais Camilo", store: "WS AUTOMOVEIS LTDA", contact: "Sinval Franco | WS AUTOMÓVEIS", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com//", day: "segunda-feira" },
+  { id: "40866", owner: "Thais Camilo", store: "CORREA VEICULOS LTDA", contact: "Marcio | CORRÊIA VEÍCULOS", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/correia_veiculos?igsh=MmwzYXZsbDU0aDFs", day: "Quinta-feira" },
+  { id: "41857", owner: "Thais Camilo", store: "TOP CAR SEMINOVOS, LOCACAO E COMERCIO DE VEICULOS LTDA", contact: "TOP CAR | ALESSANDRO", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com//", day: "Sexta-feira" },
+  { id: "41928", owner: "Thais Camilo", store: "HG VEICULOS LTDA", contact: "HG VEÍCULOS | HUGO", tags: ["Neutro", "Sexta-Feira"], instagram: "https://www.instagram.com/hgveiculositz/", day: "Sexta-feira" },
+  { id: "42053", owner: "Thais Camilo", store: "JURADO & MARQUES AUTOMOVEIS LTDA", contact: "Marks veículos | Renan", tags: ["Neutro", "Terça-Feira"], instagram: "", day: "Quinta-feira" },
+  { id: "42604", owner: "Thais Camilo", store: "Beretta Veiculos LTDA", contact: "Marlos Beretta I Beretta Veículos", tags: ["Neutro", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "42662", owner: "Thais Camilo", store: "DUNELLI AUTOMOVEIS LTDA", contact: "Eduardo Quinelli- DUNELLI AUTOMOVEIS", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/dunelli_automoveis/", day: "Quarta-feira" },
+  { id: "42675", owner: "Thais Camilo", store: "SANTA TEREZINHA VEICULOS E ESTACIONAMENTO TAUBATE LTDA", contact: "STV- SANTA THEREZINHA VEÍCULOS | Thomas", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/stvveiculos/", day: "Sexta-feira" },
+  { id: "42719", owner: "Thais Camilo", store: "C. L. A.PEREIRA", contact: "FLEX MOTORS | Cléber", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com/flexmotorsbauru/", day: "Terça-feira" },
+  { id: "42841", owner: "Thais Camilo", store: "DRIVE MOTORS SP LTDA", contact: "Jackson | Drive Motors", tags: ["Insatisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/drive.motorss/", day: "Quarta-feira" },
+  { id: "43321", owner: "Thais Camilo", store: "V D TAVANO - VEICULOS", contact: "Adriano | CRT VEÍCULOS", tags: ["Neutro", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "43434", owner: "Thais Camilo", store: "AUTOCON VEICULOS LTDA", contact: "Daniel | AUTOCON VEÍCULOS", tags: ["Neutro", "Sexta-Feira"], instagram: "", day: "Quarta-feira" },
+  { id: "43466", owner: "Thais Camilo", store: "SOUZA E SILVA VEICULOS LTDA", contact: "Samanta | D'Black Motors e Kainni Veículos", tags: ["Neutro", "Terça-Feira"], instagram: "https://www.instagram.com/dblackmotors/", day: "Terça-feira" },
+  { id: "43569", owner: "Thais Camilo", store: "ONE MOTORS COMERCIO E LOCACAO DE VEICULOS LTDA", contact: "Rafael | One Motors", tags: ["Satisfeito", "Sexta-Feira"], instagram: "https://www.instagram.com/onemotors.ce/", day: "Sexta-feira" },
+  { id: "43574", owner: "Thais Camilo", store: "BEKAM VEICULOS LTDA", contact: "Thomas| Bekam Veículos", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/veiculosbekam/", day: "Quarta-feira" },
+  { id: "43611", owner: "Thais Camilo", store: "FRANCISCO FERNANDES RODRIGUES MARTINS", contact: "Francisco | FERNANDO MOTOS QUIXADA", tags: ["Satisfeito", "Sexta-Feira"], instagram: "", day: "Sexta-feira" },
+  { id: "44054", owner: "Thais Camilo", store: "CRV AUTOS LTDA", contact: "Rodrigo | CRV AUTOS", tags: ["Satisfeito", "segunda-feira"], instagram: "", day: "segunda-feira" },
+  { id: "44320", owner: "Thais Camilo", store: "GRANTORINO COMERCIO DE VEICULOS LTDA", contact: "Rubens Bittencourt | Grantorino motors", tags: ["Satisfeito", "Terça-Feira"], instagram: "https://www.instagram.com//", day: "Terça-feira" },
+  { id: "44324", owner: "Thais Camilo", store: "NUMERO 1 VEICULOS LTDA", contact: "Dagner Martins |N° 1 Veículos", tags: ["Satisfeito", "Quinta-Feira"], instagram: "https://www.instagram.com/numero1.veiculos/", day: "Terça-feira" },
+  { id: "44409", owner: "Thais Camilo", store: "CAVENAGHI VEICULOS LTDA", contact: "Junior Alaercio |Junnior Veículos", tags: ["Terça-Feira"], instagram: "https://www.instagram.com//", day: "Quinta-feira" },
+  { id: "44848", owner: "Thais Camilo", store: "ELO CONSORCIOS LTDA", contact: "Elizabete | Elo Consórcio", tags: ["Satisfeito", "Terça-Feira"], instagram: "", day: "Terça-feira" },
+  { id: "44926", owner: "Thais Camilo", store: "RUMMO CAR EXPERIENCE LTDA", contact: "Gustavo Santin | Rummo Car Experience", tags: ["Satisfeito", "segunda-feira"], instagram: "https://www.instagram.com/rummocarexperience/", day: "segunda-feira" },
+  { id: "45118", owner: "Thais Camilo", store: "PABLO CAR", contact: "PABLO CAR | PABLO", tags: ["Satisfeito", "Quarta-Feira"], instagram: "https://www.instagram.com/pablocar.fsa/", day: "Quarta-feira" },
+  { id: "46131", owner: "Thais Camilo", store: "J J F FERREIRA COMERCIO E SERVICOS", contact: "Maninho Caicó | Multicon Autos", tags: [], instagram: "https://www.instagram.com/multiconautos/", day: "Quinta-feira" },
+  { id: "46206", owner: "Thais Camilo", store: "RGM MOTOS BRAGANCA PAULISTA LTDA", contact: "Robert Gledson | RGM Motos", tags: [], instagram: "", day: "" }
+];
+
+// ============================================================================
+// DADOS DO RELATÓRIO "MEGA FEIRÃO FEV/26"
+// ============================================================================
+const themeColors = {
+  carol: "#A78BFA",     // Light Purple
+  giovana: "#38BDF8",   // Light Blue
+  jennifer: "#F472B6",  // Pink
+  mariana: "#FBBF24",   // Amber
+  raissa: "#34D399",    // Emerald
+  thaisg: "#F87171",    // Red
+  shay: "#2DD4BF"       // Teal
+};
+
+const auditData = {
+  carol: {
+      key: "carol", name: "Ana Carolina", role: "Estratégia & Conteúdo",
+      logs: 523, real: 445, noiseVal: 78, noise: "15%", score: 85, color: themeColors.carol,
+      verdict: "O volume aumentou drasticamente em Fevereiro impulsionado pelo Feirão e análises de Instagram. Ruído de 15% devido à quantidade de reuniões NO SHOW e atualizações múltiplas para a mesma tarefa.",
+      pros: ["Foco em métricas de pré-atendimento", "Mobilização para o Feirão G30", "Análises de Instagram detalhadas"],
+      cons: ["Gargalo de agenda com alto NO SHOW", "Atualizações fragmentadas"]
+  },
+  giovana: {
+      key: "giovana", name: "Giovana Matos", role: "Operações & Dashboards",
+      logs: 231, real: 180, noiseVal: 51, noise: "22%", score: 78, color: themeColors.giovana,
+      verdict: "Mantém perfil processual forte. O ruído (22%) continua elevado devido ao padrão de Bulk Logging (concluir dezenas de tarefas no mesmo minuto) e re-agendamentos.",
+      pros: ["Consistência em Follow-ups semanais", "Recolha de dados de TKM/Stocks"],
+      cons: ["Bulk logging em tarefas de acompanhamento", "Duplicação de tentativas de contacto"]
+  },
+  jennifer: {
+      key: "jennifer", name: "Jennifer", role: "Retenção & Saúde da Base",
+      logs: 158, real: 131, noiseVal: 27, noise: "17%", score: 83, color: themeColors.jennifer,
+      verdict: "Guardiã da saúde da base. O ruído de 17% resulta de fragmentação no registo de No-Shows e do 'Tag Flipping' (atualização repetida de etiquetas de status no mesmo minuto).",
+      pros: ["Monitorização da temperatura do cliente", "Constância nas notas de negócio"],
+      cons: ["Fragmentação do registo de No-Shows", "Alterações sucessivas de etiquetas"]
+  },
+  mariana: {
+      key: "mariana", name: "Mariana", role: "Suporte Técnico & Infraestrutura",
+      logs: 385, real: 315, noiseVal: 70, noise: "18%", score: 82, color: themeColors.mariana,
+      verdict: "Suporte estrutural da G30. Assumiu forte cobrança de campanhas (Feirão C6). O ruído aumentou para 18% devido à criação repetitiva de tarefas idênticas e fragmentação de notas.",
+      pros: ["Cobrança ativa do Feirão C6", "Distribuição de Dashboards", "Gestão ágil de acessos"],
+      cons: ["Criação de múltiplas tarefas idênticas", "Alto volume de tarefas sem título excluídas"]
+  },
+  raissa: {
+      key: "raissa", name: "Raissa Mayra", role: "Educação & Metodologia",
+      logs: 390, real: 280, noiseVal: 110, noise: "28%", score: 72, color: themeColors.raissa,
+      verdict: "Líder em educação e convites para o Mega Feirão. Atingiu o maior índice de ruído da equipe (28%) devido a 'Bulk Logging' extremo (dezenas de tarefas idênticas no mesmo minuto).",
+      pros: ["Mobilização massiva para o Feirão", "Forte aplicação de PPLs e Método MAPA"],
+      cons: ["Bulk logging severo inflaciona métricas", "Duplicação de logs para No-Shows"]
+  },
+  thaisg: {
+      key: "thaisg", name: "Thaís Gonçalves", role: "Ativação & Gestão de Agenda",
+      logs: 315, real: 233, noiseVal: 82, noise: "26%", score: 74, color: themeColors.thaisg,
+      verdict: "Lida com carga extrema de clientes frios e No-Shows. Ruído alto (26%) devido à exclusão frequente de atividades e à extrema fragmentação no registo de tentativas de contacto falhadas.",
+      pros: ["Persistência em recuperar clientes frios", "Organização de remarcações"],
+      cons: ["Fragmentação extrema de logs", "Criação de tarefas 'sem título'"]
+  },
+  shay: {
+      key: "shay", name: "Shaylane Leopoldino", role: "Distribuição & Handoff Carchat",
+      logs: 256, real: 194, noiseVal: 62, noise: "24%", score: 76, color: themeColors.shay,
+      verdict: "O 'Tráfego Aéreo' do Carchat. Agilidade em mover clientes para 'Implantação'. Ruído (24%) gerado por 'Spam de Follow-up' (cria a mesma tarefa de cobrança várias vezes seguidas).",
+      pros: ["Agilidade na distribuição", "Forte conversão para 'Ativo Pagante'"],
+      cons: ["Spam de tarefas para reportar falta de retorno", "Atualizações fragmentadas"]
+  },
+  mariaeduarda: {
+      key: "mariaeduarda", name: "Maria Eduarda", role: "Suporte Caixa de Entrada (API)",
+      logs: 0, real: 0, noiseVal: 0, noise: "0%", score: 0, color: "#94A3B8",
+      verdict: "Atuação direta na caixa de entrada da Carchat na API Oficial prestando suporte. A aguardar logs de Fevereiro para consolidação...", 
+      pros: [], cons: []
+  }
+};
+
+const DIAS_UTEIS_FEV = 20;
+const META_DIARIA = 25;
+
+// ============================================================================
+// COMPONENTE PRINCIPAL
+// ============================================================================
+export default function App() {
+  const [activeModule, setActiveModule] = useState('base-clientes'); // 'painel' | 'relatorios' | 'base-clientes'
+  
+  // States - Painel / Base de Clientes
+  const [searchTerm, setSearchTerm] = useState('');
+  const [dayFilter, setDayFilter] = useState('Todos');
+  const [csFilter, setCsFilter] = useState('Todos');
+  const [dealData, setDealData] = useState(initialData);
+
+  // States - Relatórios
+  const [activeReportTab, setActiveReportTab] = useState('team');
+  const [chartLoaded, setChartLoaded] = useState(false);
+  const rankingCanvasRef = useRef(null);
+  const radarCanvasRef = useRef(null);
+  const individualCanvasRef = useRef(null);
+  const chartInstances = useRef({ ranking: null, radar: null, individual: null });
+
+  // States - IA Base de Clientes
+  const [selectedClient, setSelectedClient] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isCleaning, setIsCleaning] = useState(false); // <-- Novo State para o Filtro de CRM
+  const [clientPlans, setClientPlans] = useState({});
+  const [csNotes, setCsNotes] = useState(''); 
+
+  // Carregar Chart.js dinamicamente
+  useEffect(() => {
+    if (window.Chart) {
+      setChartLoaded(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    script.async = true;
+    script.onload = () => {
+      window.Chart.defaults.color = '#84968C';
+      window.Chart.defaults.font.family = "'Inter', sans-serif";
+      setChartLoaded(true);
+    };
+    document.body.appendChild(script);
+  }, []);
+
+  // Lógica dos Gráficos do Relatório
+  useEffect(() => {
+    if (!chartLoaded || activeModule !== 'relatorios') return;
+
+    if (chartInstances.current.ranking) chartInstances.current.ranking.destroy();
+    if (chartInstances.current.radar) chartInstances.current.radar.destroy();
+    if (chartInstances.current.individual) chartInstances.current.individual.destroy();
+
+    const activeCS = Object.values(auditData).filter(cs => cs.logs > 0).sort((a,b) => b.real - a.real);
+
+    if (activeReportTab === 'team' && rankingCanvasRef.current && radarCanvasRef.current) {
+      chartInstances.current.ranking = new window.Chart(rankingCanvasRef.current, {
+        type: 'bar',
+        data: {
+          labels: activeCS.map(cs => cs.name.split(' ')[0]),
+          datasets: [
+            { label: 'Volume Real', data: activeCS.map(cs => cs.real), backgroundColor: '#E85D04', borderRadius: 4, barPercentage: 0.6 },
+            { label: 'Ruído', data: activeCS.map(cs => cs.noiseVal), backgroundColor: '#142E1F', borderRadius: 4, barPercentage: 0.6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: 'rgba(255,255,255,0.03)' } } }, plugins: { legend: { position: 'bottom', labels: { color: '#84968C', font: { weight: 'bold' } } } } }
+      });
+
+      const radarDatasets = activeCS.map(cs => {
+        let data = [50,50,50,50,50];
+        if(cs.key === 'carol') data = [45, 85, 98, 80, 50];
+        if(cs.key === 'giovana') data = [85, 60, 50, 75, 90]; 
+        if(cs.key === 'jennifer') data = [70, 60, 70, 95, 55];
+        if(cs.key === 'mariana') data = [95, 65, 45, 65, 55];
+        if(cs.key === 'raissa') data = [55, 80, 65, 70, 95]; 
+        if(cs.key === 'thaisg') data = [50, 90, 55, 85, 60];
+        if(cs.key === 'shay') data = [85, 85, 30, 50, 40]; 
+        return { label: cs.name.split(' ')[0], data: data, borderColor: cs.color, backgroundColor: cs.color + '1A', borderWidth: 2, pointRadius: 3, pointBackgroundColor: cs.color };
+      });
+
+      chartInstances.current.radar = new window.Chart(radarCanvasRef.current, {
+        type: 'radar',
+        data: { labels: ['Técnico', 'Ativação', 'Estratégia', 'Retenção', 'Educação'], datasets: radarDatasets },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { angleLines: { color: 'rgba(255,255,255,0.05)' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { display: false }, pointLabels: { font: { size: 10, weight: 'bold' }, color: '#84968C' } } }, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 }, color: '#84968C' } } } }
+      });
+    } else if (activeReportTab !== 'team' && individualCanvasRef.current) {
+      const cs = auditData[activeReportTab];
+      if (cs && cs.logs > 0) {
+        chartInstances.current.individual = new window.Chart(individualCanvasRef.current, {
+          type: 'doughnut',
+          data: { labels: ['Real', 'Ruído'], datasets: [{ data: [cs.real, cs.noiseVal], backgroundColor: [cs.color, '#040906'], borderWidth: 0, cutout: '85%' }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+        });
+      }
+    }
+  }, [chartLoaded, activeModule, activeReportTab]);
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target.result;
+      const lines = text.split('\n').filter(line => line.trim() !== '');
+      const newData = [];
+      for (let i = 1; i < lines.length; i++) {
+        let currentline = lines[i]; let row = []; let inQuotes = false; let value = "";
+        for (let char of currentline) {
+          if (char === '"') inQuotes = !inQuotes;
+          else if (char === ',' && !inQuotes) { row.push(value); value = ""; } 
+          else value += char;
+        }
+        row.push(value);
+        if (row.length >= 5) {
+          newData.push({
+            owner: row[0]?.trim() || '', store: row[1]?.trim() || '', contact: row[2]?.trim() || '',
+            tags: row[3] ? row[3].split(',').map(t => t.trim()) : [], id: row[4]?.trim() || '',
+            instagram: row[5]?.trim() || '', day: row[6]?.trim() || ''
+          });
+        }
+      }
+      setDealData(newData);
+    };
+    reader.readAsText(file);
+  };
+
+  const filteredData = useMemo(() => {
+    return dealData.filter(item => {
+      const matchesSearch = item.store.toLowerCase().includes(searchTerm.toLowerCase()) || item.contact.toLowerCase().includes(searchTerm.toLowerCase());
+      const normalizedDayFilter = dayFilter.toLowerCase().trim();
+      const normalizedItemDay = (item.day || "").toLowerCase().trim();
+      const matchesDay = dayFilter === 'Todos' || normalizedItemDay === normalizedDayFilter;
+      const matchesCS = csFilter === 'Todos' || item.owner === csFilter;
+      return matchesSearch && matchesDay && matchesCS;
+    });
+  }, [searchTerm, dayFilter, csFilter, dealData]);
+
+  const totalDeals = filteredData.length;
+  const satisfiedDeals = filteredData.filter(d => d.tags.some(t => t.toLowerCase().includes('satisfeito'))).length;
+  const neutralDeals = filteredData.filter(d => d.tags.some(t => t.toLowerCase().includes('neutro') || t.toLowerCase().includes('média') || t.toLowerCase().includes('insatisfeito'))).length;
+
+  const getTagStyle = (tag) => {
+    const t = tag.toLowerCase().trim();
+    if (t.includes('insatisfeito') || t.includes('atenção') || t.includes('vencimento') || t.includes('sem resultados') || t.includes('não vai renovar')) return 'bg-red-100 text-red-800 border-red-200 font-bold';
+    if (t.includes('pausado')) return 'bg-gray-200 text-gray-800 border-gray-300 font-bold';
+    if (t.includes('iniciar plano')) return 'bg-purple-100 text-purple-800 border-purple-200';
+    if (t.includes('fenauto')) return 'bg-yellow-100 text-yellow-800 border-yellow-200 font-bold';
+    if (t.includes('alta')) return 'bg-blue-50 text-blue-700 border-blue-200 font-medium';
+    if (t.includes('baixa')) return 'bg-orange-50 text-orange-700 border-orange-200';
+    if (t.includes('satisfeito')) return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+    if (t.includes('neutro')) return 'bg-gray-100 text-gray-700 border-gray-200';
+    if (t.includes('carchat')) return 'bg-blue-100 text-blue-800 border-blue-200';
+    if (t.includes('média')) return 'bg-orange-100 text-orange-800 border-orange-200';
+    return 'bg-green-50 text-green-800 border-green-200';
+  };
+
+  const getHeaderInitials = () => {
+    if (csFilter === 'Ana Carolina Medeiros') return 'AC';
+    if (csFilter === 'Giovana Matos') return 'GM';
+    if (csFilter === 'Jennifer') return 'JE';
+    if (csFilter === 'Mariana') return 'MA';
+    if (csFilter === 'Raissa Mayra') return 'RM';
+    if (csFilter === 'Thaís Gonçalves') return 'TG';
+    if (csFilter === 'Thais Camilo') return 'TC';
+    return 'G30';
+  };
+
+  const teamStats = useMemo(() => {
+    let logs = 0, real = 0, noiseVal = 0, leader = "N/A", maxReal = 0, activeCount = 0;
+    Object.values(auditData).forEach(cs => {
+      logs += cs.logs; real += cs.real; noiseVal += cs.noiseVal;
+      if (cs.logs > 0) activeCount++;
+      if (cs.real > maxReal) { maxReal = cs.real; leader = cs.name; }
+    });
+    const avg = activeCount > 0 ? (logs / DIAS_UTEIS_FEV) / activeCount : 0;
+    const goalPercent = Math.min((avg / META_DIARIA) * 100, 100);
+    return { logs, real, noiseVal, leader, avg: avg.toFixed(1), goalPercent, overGoal: avg >= META_DIARIA };
+  }, []);
+
+  // Lógica Simulação de Limpeza do CRM (Filtro)
+  const handleCleanNotes = () => {
+    if (!csNotes || csNotes.trim().length < 20) return;
+    setIsCleaning(true);
+    
+    setTimeout(() => {
+      let extracted = "📌 HISTÓRICO FILTRADO DO CRM:\n\n";
+      const lowerNotes = csNotes.toLowerCase();
+
+      // Extrair Dores Principais
+      const dorMatch = csNotes.match(/Dor principal(.*?)\n/i);
+      if (dorMatch && dorMatch[1].trim() !== '-' && dorMatch[1].trim() !== '') {
+        extracted += `• Dor Principal: ${dorMatch[1].trim()}\n`;
+      } else if (lowerNotes.includes('baixa qualidade') || lowerNotes.includes('qualificação')) {
+        extracted += `• Dor Principal: Baixa qualidade/qualificação dos leads recebidos.\n`;
+      }
+
+      // Identificar Reuniões / Resumos
+      if (lowerNotes.includes('resumo') || lowerNotes.includes('sessão realizada')) {
+        extracted += `• Reuniões: Análise estratégica/Instagram realizada com sucesso. Tópicos abordados: Estratégias de conteúdo, segmentação de tráfego pago e humanização.\n`;
+      }
+
+      // Identificar Padrão de Contato (No Shows, Sem retorno)
+      if (lowerNotes.includes('não consegui') || lowerNotes.includes('sem retorno') || lowerNotes.includes('cliente não retornou') || lowerNotes.includes('frio')) {
+        extracted += `• Status de Contato: Cliente frio ou ausente. Múltiplas tentativas de contato recentes (ligações/mensagens) sem retorno.\n`;
+      }
+      
+      if (lowerNotes.includes('no show')) {
+        extracted += `• Alerta Operacional: Cliente apresenta histórico recente de "NO SHOW" em agendamentos com especialistas.\n`;
+      }
+
+      // Extrair Qtd de Vendas/Estoque se tiver
+      const vendasMatch = csNotes.match(/Vendas de Carros([0-9]+)/i);
+      if (vendasMatch) {
+        extracted += `• Volume Comercial: Relatou média de ${vendasMatch[1]} vendas.\n`;
+      }
+
+      // Fallback caso seja um texto genérico sem as palavras-chave do Pipedrive
+      if (extracted === "📌 HISTÓRICO FILTRADO DO CRM:\n\n") {
+        extracted += "• Texto limpo. O contexto inserido foi simplificado para a análise da Inteligência Artificial.";
+      }
+
+      setCsNotes(extracted);
+      setIsCleaning(false);
+    }, 1500);
+  };
+
+  // Lógica Simulação da IA
+  const generateAIPlan = (client, notes) => {
+    setIsAnalyzing(true);
+    
+    // Simular tempo de resposta da API (1.5 segundos)
+    setTimeout(() => {
+      const tags = client.tags.map(t => t.toLowerCase());
+      
+      // Defaults - Cliente Satisfeito
+      let dor = "Falta de previsibilidade na captação constante de estoque para suportar o atual volume de vendas gerado.";
+      let plano = "1. Apresentar plano de Upsell (Módulo de Captação avançada).\n2. Solicitar indicação ativa de lojistas parceiros (Referral).\n3. Montar relatório de marcos alcançados para blindar a conta.";
+      let veredito = "✅ Conta Saudável. Oportunidade clara de expansão (Upsell/Cross-sell) e fidelização estratégica a longo prazo.";
+      let spiced = {
+        s: "Loja com boa tração de vendas e uso estabilizado das ferramentas do G30.",
+        p: "Necessidade de escalar a operação de captação de veículos devido ao alto volume de saída.",
+        i: "Risco de gargalo de estoque para suprir a demanda de leads gerada pelo marketing.",
+        c: "Planejamento estratégico do próximo trimestre de vendas.",
+        d: "Aprovação do proprietário para investimento em novos módulos e automações (Upsell)."
+      };
+      let fw2h = {
+        what: "Apresentação de plano de Upsell e revisão de marcos alcançados.",
+        why: "Para garantir a expansão do LTV da conta e gerar promotores da marca (Referral).",
+        where: "Call estratégica via Google Meet (com ecrã partilhado).",
+        when: "Na próxima sessão de acompanhamento semanal agendada.",
+        who: "CS Responsável e Proprietário/Tomador de decisão da Loja.",
+        how: "Demonstrando o ROI atual obtido e projetando a nova margem de ganho com a captação avançada.",
+        howMuch: "Aumento de MRR dependendo da negociação do novo pacote (Sem custo de implementação extra)."
+      };
+
+      // Lógica Baseada nas Etiquetas - Cliente Insatisfeito / Em Risco
+      if (tags.some(t => t.includes('insatisfeito') || t.includes('sem resultados') || t.includes('não vai renovar') || t.includes('atenção'))) {
+        dor = "Percepção de baixo ROI. Cliente sente que o volume de leads qualificados diminuiu e o estoque está parado.";
+        plano = "1. Agendar Reunião de Emergência (Top Down) nas próximas 24h.\n2. Fazer Auditoria completa dos anúncios e campanhas ativas.\n3. Propor reestruturação tática imediata no painel.";
+        veredito = "🚨 Risco Crítico (CHURN IMINENTE). Ação imediata requerida pelo CS. Necessário intervenção urgente para contornar objeções.";
+        spiced = {
+            s: "Cliente não percebe o valor da plataforma. Alto risco de cancelamento ou não renovação do contrato.",
+            p: "Geração de leads desqualificados e percepção de vendas estagnadas.",
+            i: "Perda de MRR para a G30, quebra de confiança e provável detrator da marca.",
+            c: "Data de renovação/vencimento se aproximando rapidamente (ou prazo de garantia).",
+            d: "Retenção depende exclusivamente de uma 'virada de jogo' técnica alinhada diretamente com o Proprietário."
+        };
+        fw2h = {
+            what: "Reunião de emergência (Plano de Resgate de Churn).",
+            why: "Para reter o cliente, identificar as falhas reais no processo e contornar a objeção de falta de resultados.",
+            where: "Call direta de alinhamento.",
+            when: "Imediatamente (prazo máximo de contenção: 24h a 48h).",
+            who: "CS Senior, Especialista em Tráfego (se aplicável) e Proprietário.",
+            how: "Realizando uma auditoria profunda prévia no sistema deles e apresentando um plano tático corretivo infalível.",
+            howMuch: "Custo de tempo operacional focado da equipe (High Touch de resgate)."
+        };
+      } 
+      // Lógica Baseada nas Etiquetas - Cliente Neutro / Morno
+      else if (tags.some(t => t.includes('neutro') || t.includes('média') || t.includes('baixa'))) {
+        dor = "Engajamento mediano com a plataforma; a equipe comercial da loja não percebe todo o valor prático das ferramentas.";
+        plano = "1. Agendar Call de Alinhamento de Expectativas.\n2. Apresentar um Case de Sucesso comprovado da mesma região/nicho.\n3. Treinar a equipe deles em uma nova automação de resgate de leads.";
+        veredito = "⚠️ Risco Moderado. Conta precisa de nutrição e demonstração de valor prático (Quick Wins) nas próximas 2 semanas.";
+        spiced = {
+            s: "Uso da ferramenta está morno, sem grandes reclamações abertas, mas sem relatos de resultados expressivos.",
+            p: "Adoção incompleta e incorreta das funcionalidades pela equipe de vendas (vendedores não seguem o processo).",
+            i: "O cliente pode esfriar completamente e cancelar a médio prazo por não experienciar o 'efeito WOW'.",
+            c: "Necessidade de engajar ativamente a operação de vendas da loja antes do encerramento do mês corrente.",
+            d: "O CS deve alinhar diretamente as cobranças de processo com o Gerente de Vendas e Proprietário."
+        };
+        fw2h = {
+            what: "Treinamento de adoção prática e apresentação de Quick Wins (ganhos rápidos).",
+            why: "Para aumentar a percepção imediata de valor (ROI) e obrigar a equipe a interagir com a solução.",
+            where: "Treinamento dinâmico via videoconferência no ambiente Carchat.",
+            when: "Janela de oportunidade dos próximos 7 a 14 dias.",
+            who: "CS Responsável, Gerente de Vendas e equipe de vendedores de balcão.",
+            how: "Implementando uma automação simples ao vivo que traga leads recuperados visíveis durante o próprio treino.",
+            howMuch: "Investimento de 1h de dedicação de ambas as partes para alinhamento e setup."
+        };
+      }
+
+      // Incorporar as anotações do CS no resultado gerado
+      if (notes && notes.trim() !== "") {
+        // Pega um trecho resumido das notas para o diagnóstico
+        const contextoLimpo = notes.replace("📌 HISTÓRICO FILTRADO DO CRM:\n\n", "").replace(/\n/g, " ");
+        dor = `[Contexto Adicionado pelo Histórico do CRM]: ${contextoLimpo.substring(0, 200)}...\n\n[Diagnóstico Central do Perfil]: ${dor}`;
+        
+        plano = `1. Abordar de imediato os pontos recentes pendentes do CRM (cobrança de retornos e gargalos de atendimento mapeados).\n` +
+                plano.replace(/1\./, '2.').replace(/2\./, '3.').replace(/3\./, '4.');
+        
+        spiced.s = `[Atenção ao Contexto Extraído]: ${contextoLimpo.substring(0, 100)}... O cenário atual aponta também para: ${spiced.s}`;
+      }
+
+      setClientPlans(prev => ({
+        ...prev,
+        [client.id]: { dor, plano, veredito, spiced, fw2h }
+      }));
+      setIsAnalyzing(false);
+    }, 1500);
+  };
+
+  const handleRegistrarCRM = (client, plan) => {
+    // Formata o texto perfeitamente estruturado para colar no Pipedrive
+    const textToCopy = `🤖 DIAGNÓSTICO ESTRATÉGICO DA IA (CS) 🤖
+
+📌 DIAGNÓSTICO / MAIOR DOR:
+${plan.dor}
+
+🎯 ARQUITETURA DE RECEITA (SPICED):
+S (Situação): ${plan.spiced.s}
+P (Problema): ${plan.spiced.p}
+I (Impacto): ${plan.spiced.i}
+C (Evento Crítico): ${plan.spiced.c}
+D (Decisão): ${plan.spiced.d}
+
+📋 PLANO DE AÇÃO DETALHADO (5W2H):
+- What (O que): ${plan.fw2h.what}
+- Why (Por que): ${plan.fw2h.why}
+- Where (Onde): ${plan.fw2h.where}
+- When (Quando): ${plan.fw2h.when}
+- Who (Quem): ${plan.fw2h.who}
+- How Much (Quanto custa): ${plan.fw2h.howMuch}
+- How (Como): ${plan.fw2h.how}
+
+✅ PRÓXIMOS PASSOS (CHECKLIST):
+${plan.plano}
+
+⚖️ VEREDITO OPERACIONAL:
+${plan.veredito}`;
+
+    // Lógica segura de cópia de área de transferência
+    const textArea = document.createElement("textarea");
+    textArea.value = textToCopy;
+    textArea.style.position = "fixed"; // Evita scroll na tela
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+        document.execCommand('copy');
+        // Após copiar, abre o link numa nova aba
+        window.open(`https://gwebcarconsultoriaemarketingautomotivo.pipedrive.com/deal/${client.id}`, '_blank');
+    } catch (err) {
+        console.error('Falha ao copiar para a área de transferência', err);
+        alert('Não foi possível copiar o texto automaticamente, mas o link do CRM será aberto.');
+    }
+    
+    document.body.removeChild(textArea);
+  };
+
+  // ==========================================================================
+  // RENDER: PAINEL DE TABELA E OUTROS
+  // ==========================================================================
+  // RENDER: PAINEL DE TABELA (ORIGINAL)
+  // ==========================================================================
+  const renderPainelModule = () => (
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#F4F7F5]">
+      <header className="bg-white border-b border-gray-200 px-6 py-5 flex items-center justify-between shadow-sm z-0">
+        <div>
+          <h2 className="text-2xl font-bold text-[#112B1C]">
+            {csFilter === 'Todos' ? 'Visão Geral da Equipe CS 👋' : `Olá, ${csFilter.split(' ')[0]} 👋`}
+          </h2>
+          <p className="text-gray-500 text-sm mt-1">Resumo atual de {totalDeals} clientes selecionados.</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <label className="cursor-pointer bg-[#FF6B00] hover:bg-[#e66000] text-white px-4 py-2 rounded-lg text-sm font-semibold hidden sm:flex items-center gap-2 transition-colors shadow-sm">
+            <Upload className="w-4 h-4" /> Atualizar CSV
+            <input type="file" accept=".csv" className="hidden" onChange={handleFileUpload} />
+          </label>
+          <div className="h-8 w-px bg-gray-200 hidden sm:block"></div>
+          <div className="flex items-center gap-3 cursor-pointer">
+            <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold border-2 border-[#FF6B00]">
+              {getHeaderInitials()}
+            </div>
+            <div className="text-sm hidden sm:block">
+              <p className="font-semibold text-gray-800">{csFilter === 'Todos' ? 'Equipe CS' : csFilter}</p>
+              <p className="text-gray-500 text-xs">Acesso Geral</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex-1 overflow-auto p-4 sm:p-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-8">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-green-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+            <div className="w-14 h-14 rounded-full bg-[#112B1C] flex items-center justify-center text-[#FF6B00] z-10 shrink-0"><Users className="w-7 h-7" /></div>
+            <div className="z-10">
+              <p className="text-sm text-gray-500 font-medium">Total Filtrado</p>
+              <p className="text-3xl font-bold text-[#112B1C]">{totalDeals}</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+            <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 z-10 shrink-0"><CheckCircle2 className="w-7 h-7" /></div>
+            <div className="z-10">
+              <p className="text-sm text-gray-500 font-medium">Lojas Satisfeitas</p>
+              <p className="text-3xl font-bold text-[#112B1C]">{satisfiedDeals}</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 relative overflow-hidden group">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-orange-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+            <div className="w-14 h-14 rounded-full bg-orange-100 flex items-center justify-center text-[#FF6B00] z-10 shrink-0"><AlertCircle className="w-7 h-7" /></div>
+            <div className="z-10">
+              <p className="text-sm text-gray-500 font-medium">Lojas Neutras / Atenção</p>
+              <p className="text-3xl font-bold text-[#112B1C]">{neutralDeals}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 flex flex-col">
+          <div className="p-6 border-b border-gray-100 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <h3 className="text-lg font-bold text-[#112B1C] flex items-center gap-2 w-full lg:w-auto">
+              <LayoutDashboard className="w-5 h-5 text-[#FF6B00]" /> Controlo de Acompanhamentos
+            </h3>
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+              <div className="relative w-full sm:w-56">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><Search className="h-4 w-4 text-gray-400" /></div>
+                <input type="text" placeholder="Buscar loja..." className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-[#FF6B00] focus:border-[#FF6B00] bg-gray-50 focus:bg-white transition-colors" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+              </div>
+              <div className="relative w-full sm:w-48">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><User className="h-4 w-4 text-gray-400" /></div>
+                <select className="block w-full pl-10 pr-8 py-2 border border-gray-200 rounded-lg text-sm focus:ring-[#FF6B00] focus:border-[#FF6B00] bg-gray-50 focus:bg-white appearance-none cursor-pointer" value={csFilter} onChange={(e) => setCsFilter(e.target.value)}>
+                  <option value="Todos">Todas as CS</option>
+                  <option value="Ana Carolina Medeiros">Ana Carolina</option>
+                  <option value="Giovana Matos">Giovana Matos</option>
+                  <option value="Jennifer">Jennifer</option>
+                  <option value="Mariana">Mariana</option>
+                  <option value="Raissa Mayra">Raissa Mayra</option>
+                  <option value="Thaís Gonçalves">Thaís Gonçalves</option>
+                  <option value="Thais Camilo">Thais Camilo</option>
+                </select>
+                <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none"><ChevronDown className="h-4 w-4 text-gray-400" /></div>
+              </div>
+              <div className="relative w-full sm:w-48">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><Calendar className="h-4 w-4 text-gray-400" /></div>
+                <select className="block w-full pl-10 pr-8 py-2 border border-gray-200 rounded-lg text-sm focus:ring-[#FF6B00] focus:border-[#FF6B00] bg-gray-50 focus:bg-white appearance-none cursor-pointer" value={dayFilter} onChange={(e) => setDayFilter(e.target.value)}>
+                  <option value="Todos">Todos os Dias</option>
+                  <option value="Segunda-feira">Segunda-feira</option>
+                  <option value="Terça-feira">Terça-feira</option>
+                  <option value="Quarta-feira">Quarta-feira</option>
+                  <option value="Quinta-feira">Quinta-feira</option>
+                  <option value="Sexta-feira">Sexta-feira</option>
+                </select>
+                <div className="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none"><ChevronDown className="h-4 w-4 text-gray-400" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[800px]">
+              <thead>
+                <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                  <th className="px-6 py-4 font-semibold w-1/4">Loja / Proprietário</th>
+                  <th className="px-6 py-4 font-semibold w-1/4">Contato (Título)</th>
+                  <th className="px-6 py-4 font-semibold">CS</th>
+                  <th className="px-6 py-4 font-semibold">Dia</th>
+                  <th className="px-6 py-4 font-semibold">Etiquetas / Status</th>
+                  <th className="px-6 py-4 font-semibold text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filteredData.length > 0 ? filteredData.map((deal) => (
+                  <tr key={deal.id} className="hover:bg-green-50/50 transition-colors group">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-[#112B1C] text-white flex items-center justify-center font-bold text-xs opacity-90 group-hover:bg-[#FF6B00] transition-colors shrink-0">
+                          {deal.store.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-gray-800 break-words line-clamp-2" title={deal.store}>{deal.store}</p>
+                          <p className="text-xs text-gray-400">
+                            ID: <a href={`https://gwebcarconsultoriaemarketingautomotivo.pipedrive.com/deal/${deal.id}`} target="_blank" rel="noreferrer" className="hover:text-[#FF6B00] hover:underline transition-colors" title="Abrir negócio no Pipedrive">{deal.id}</a>
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4"><p className="text-sm text-gray-700 font-medium break-words line-clamp-2" title={deal.contact}>{deal.contact}</p></td>
+                    <td className="px-6 py-4"><span className="text-xs font-semibold px-2 py-1 bg-gray-100 text-gray-600 rounded">{deal.owner.split(' ')[0]}</span></td>
+                    <td className="px-6 py-4 whitespace-nowrap"><div className="flex items-center gap-2 text-sm text-gray-600"><Calendar className="w-4 h-4 text-[#112B1C] opacity-50" />{deal.day || <span className="text-gray-300 italic">ND</span>}</div></td>
+                    <td className="px-6 py-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {deal.tags.map((tag, i) => (<span key={i} className={`px-2.5 py-1 text-xs font-medium rounded-md border ${getTagStyle(tag)}`}>{tag}</span>))}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <div className="flex justify-end gap-2">
+                        {deal.instagram && deal.instagram !== 'https://www.instagram.com//' && (
+                          <a href={deal.instagram.startsWith('http') ? deal.instagram : `https://instagram.com/${deal.instagram}`} target="_blank" rel="noreferrer" className="p-2 text-gray-400 hover:text-pink-600 hover:bg-pink-50 rounded-lg transition-colors flex items-center justify-center" title="Abrir Instagram"><Instagram className="w-4 h-4" /></a>
+                        )}
+                        <a href={`https://gwebcarconsultoriaemarketingautomotivo.pipedrive.com/deal/${deal.id}`} target="_blank" rel="noreferrer" className="p-2 text-gray-400 hover:text-[#FF6B00] hover:bg-orange-50 rounded-lg transition-colors flex items-center justify-center" title="Ver Negócio no Pipedrive"><ExternalLink className="w-4 h-4" /></a>
+                      </div>
+                    </td>
+                  </tr>
+                )) : (
+                  <tr><td colSpan="6" className="px-6 py-12 text-center text-gray-500">Nenhum negócio encontrado.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="p-4 border-t border-gray-100 flex justify-between text-sm text-gray-500 bg-gray-50 rounded-b-2xl"><p>Mostrando {filteredData.length} resultados.</p></div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // ==========================================================================
+  // RENDER: BASE DE CLIENTES (NOVO MÓDULO COM IA)
+  // ==========================================================================
+  const renderBaseClientesModule = () => (
+    <div className="flex-1 flex flex-col h-full bg-[#F4F7F5] relative">
+      <header className="bg-white border-b border-gray-200 px-6 py-5 flex items-center justify-between shadow-sm z-0">
+        <div>
+          <h2 className="text-2xl font-bold text-[#112B1C] flex items-center gap-2">
+            <Sparkles className="w-6 h-6 text-[#FF6B00]" /> Inteligência do Gideão
+          </h2>
+          <p className="text-gray-500 text-sm mt-1">Análise Estratégica Assistida por IA para os {totalDeals} clientes.</p>
+        </div>
+      </header>
+
+      <div className="flex-1 overflow-auto p-4 sm:p-8 flex flex-col lg:flex-row gap-6 relative">
+        
+        {/* Lista de Clientes (Painel Esquerdo) */}
+        <div className={`w-full ${selectedClient ? 'lg:w-1/2' : 'w-full'} transition-all duration-300 flex flex-col`}>
+          
+          {/* Filtros da Base */}
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-wrap gap-3">
+            <div className="relative flex-1 min-w-[200px]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><Search className="h-4 w-4 text-gray-400" /></div>
+              <input type="text" placeholder="Buscar loja..." className="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 focus:bg-white" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+            </div>
+            <select className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 outline-none" value={csFilter} onChange={(e) => setCsFilter(e.target.value)}>
+              <option value="Todos">Filtrar por CS</option>
+              <option value="Ana Carolina Medeiros">Ana Carolina</option>
+              <option value="Giovana Matos">Giovana Matos</option>
+              <option value="Jennifer">Jennifer</option>
+              <option value="Mariana">Mariana</option>
+              <option value="Raissa Mayra">Raissa</option>
+              <option value="Thaís Gonçalves">Thaís G.</option>
+              <option value="Thais Camilo">Thais C.</option>
+            </select>
+          </div>
+
+          {/* Cards dos Clientes */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 auto-rows-max overflow-y-auto pr-2 custom-scroll" style={{maxHeight: 'calc(100vh - 220px)'}}>
+            {filteredData.map(client => (
+              <div 
+                key={client.id} 
+                onClick={() => { setSelectedClient(client); setCsNotes(''); }}
+                className={`p-5 rounded-xl border cursor-pointer transition-all ${selectedClient?.id === client.id ? 'bg-[#112B1C] border-[#112B1C] text-white shadow-lg transform scale-[1.02]' : 'bg-white border-gray-200 hover:border-[#FF6B00] hover:shadow-md'}`}
+              >
+                <div className="flex justify-between items-start mb-2">
+                  <h4 className={`font-bold text-sm truncate ${selectedClient?.id === client.id ? 'text-white' : 'text-gray-800'}`} title={client.store}>{client.store}</h4>
+                  <span className={`text-[10px] px-2 py-1 rounded font-bold ${selectedClient?.id === client.id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'}`}>{client.owner.split(' ')[0]}</span>
+                </div>
+                <p className={`text-xs mb-3 truncate ${selectedClient?.id === client.id ? 'text-gray-300' : 'text-gray-500'}`}>{client.contact}</p>
+                <div className="flex flex-wrap gap-1 mt-auto">
+                  {client.tags.slice(0, 2).map((t, i) => (
+                    <span key={i} className={`text-[10px] px-1.5 py-0.5 rounded ${selectedClient?.id === client.id ? 'bg-white/10 text-gray-200 border border-white/20' : getTagStyle(t)}`}>{t}</span>
+                  ))}
+                  {client.tags.length > 2 && <span className={`text-[10px] px-1.5 py-0.5 rounded ${selectedClient?.id === client.id ? 'text-gray-300' : 'text-gray-400'}`}>+{client.tags.length - 2}</span>}
+                </div>
+                {/* Indicador se já tem IA gerada */}
+                {clientPlans[client.id] && (
+                  <div className={`mt-3 flex items-center gap-1 text-[10px] font-bold ${selectedClient?.id === client.id ? 'text-[#FF6B00]' : 'text-emerald-600'}`}>
+                    <CheckCircle2 className="w-3 h-3" /> IA Analisada
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Modal/Painel de Análise IA (Direita) */}
+        {selectedClient && (
+          <div className="w-full lg:w-1/2 bg-white rounded-2xl shadow-xl border border-gray-200 flex flex-col h-full animate-[fadeIn_0.3s_ease-out]">
+            
+            {/* Cabeçalho do Modal */}
+            <div className="p-6 border-b border-gray-100 flex justify-between items-start bg-gray-50 rounded-t-2xl">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="bg-[#112B1C] text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">ID: {selectedClient.id}</span>
+                  <a href={`https://gwebcarconsultoriaemarketingautomotivo.pipedrive.com/deal/${selectedClient.id}`} target="_blank" rel="noreferrer" className="text-blue-600 text-xs hover:underline flex items-center gap-1"><ExternalLink className="w-3 h-3"/> Abrir no CRM</a>
+                </div>
+                <h3 className="text-xl font-black text-gray-900">{selectedClient.store}</h3>
+                <p className="text-sm text-gray-500 font-medium">{selectedClient.contact}</p>
+              </div>
+              <button onClick={() => setSelectedClient(null)} className="p-2 text-gray-400 hover:text-red-500 bg-white rounded-full shadow-sm border border-gray-100"><X className="w-5 h-5"/></button>
+            </div>
+
+            {/* Conteúdo Central */}
+            <div className="p-6 flex-1 overflow-y-auto custom-scroll">
+              {/* Contexto do Cliente */}
+              <div className="mb-6">
+                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Contexto Atual (Tags do CRM)</h4>
+                <div className="flex flex-wrap gap-2">
+                  {selectedClient.tags.length > 0 ? selectedClient.tags.map((tag, i) => (
+                    <span key={i} className={`px-2.5 py-1 text-xs font-medium rounded-md border ${getTagStyle(tag)}`}>{tag}</span>
+                  )) : <span className="text-sm text-gray-400 italic">Sem etiquetas registradas.</span>}
+                </div>
+              </div>
+
+              {/* Área do Botão IA ou Resultado */}
+              {!clientPlans[selectedClient.id] ? (
+                // Botão de Gerar
+                <div className="bg-gradient-to-br from-[#112B1C] to-[#1E432D] rounded-2xl p-6 sm:p-8 text-white shadow-lg mt-6">
+                  <div className="text-center mb-6">
+                    <BrainCircuit className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 text-[#FF6B00] opacity-80" />
+                    <h4 className="text-lg sm:text-xl font-bold mb-2">Diagnóstico Estratégico</h4>
+                    <p className="text-xs sm:text-sm text-green-100/70">Cole o histórico bruto do CRM abaixo. A inteligência irá filtrar o texto e gerar um plano de ação preciso.</p>
+                  </div>
+                  
+                  <div className="mb-6">
+                    <label className="block text-sm font-medium text-green-100 mb-2 flex justify-between items-end">
+                      <span>Histórico do CRM:</span>
+                    </label>
+                    <textarea
+                      className="w-full bg-[#0A1810] border border-[#1E432D] rounded-xl p-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#FF6B00] resize-none h-32 custom-scroll"
+                      placeholder="Cole aqui todo o histórico do Pipedrive (atividades, notas, formulários)..."
+                      value={csNotes}
+                      onChange={(e) => setCsNotes(e.target.value)}
+                    />
+                    
+                    {/* BOTÃO DE LIMPAR CRM */}
+                    <div className="flex justify-end mt-2">
+                      <button 
+                        onClick={handleCleanNotes}
+                        disabled={isCleaning || !csNotes || csNotes.length < 20}
+                        className={`text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition-all ${!csNotes || csNotes.length < 20 ? 'bg-[#1E432D] text-gray-500 cursor-not-allowed' : 'bg-[#1E432D] hover:bg-[#2A5A3D] text-[#10B981]'}`}
+                      >
+                        {isCleaning ? <><Sparkles className="w-3 h-3 animate-spin" /> Filtrando Dados...</> : <><Filter className="w-3 h-3" /> Organizar Texto do CRM</>}
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <button 
+                    onClick={() => generateAIPlan(selectedClient, csNotes)}
+                    disabled={isAnalyzing || isCleaning}
+                    className={`bg-[#FF6B00] hover:bg-[#e66000] text-white px-6 py-3.5 rounded-lg font-bold flex items-center justify-center gap-2 w-full transition-all text-sm sm:text-base ${isAnalyzing || isCleaning ? 'opacity-70 cursor-not-allowed' : 'shadow-[0_0_15px_rgba(255,107,0,0.4)] hover:shadow-[0_0_25px_rgba(255,107,0,0.6)]'}`}
+                  >
+                    {isAnalyzing ? (
+                      <><Sparkles className="w-5 h-5 animate-spin" /> Analisando Perfil e Frameworks...</>
+                    ) : (
+                      <><Wand2 className="w-5 h-5" /> Gerar Plano Estratégico Completo</>
+                    )}
+                  </button>
+                </div>
+              ) : (
+                // Resultado da IA
+                <div className="space-y-5 animate-[fadeIn_0.5s_ease-out]">
+                  
+                  {/* Dor */}
+                  <div className="bg-red-50 border border-red-100 rounded-xl p-5 whitespace-pre-wrap">
+                    <h4 className="flex items-center gap-2 font-bold text-red-800 mb-2">
+                      <AlertTriangle className="w-4 h-4" /> Diagnóstico / Maior Dor
+                    </h4>
+                    <p className="text-sm text-red-900 leading-relaxed">
+                      {clientPlans[selectedClient.id].dor}
+                    </p>
+                  </div>
+
+                  {/* SPICED */}
+                  <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-5">
+                    <h4 className="flex items-center gap-2 font-bold text-indigo-800 mb-4">
+                      <Target className="w-4 h-4" /> Arquitetura de Receita (SPICED)
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm text-indigo-900">
+                      <p><strong>S - Situação:</strong> <span className="font-medium text-indigo-800/80">{clientPlans[selectedClient.id].spiced.s}</span></p>
+                      <p><strong>P - Problema:</strong> <span className="font-medium text-indigo-800/80">{clientPlans[selectedClient.id].spiced.p}</span></p>
+                      <p><strong>I - Impacto:</strong> <span className="font-medium text-indigo-800/80">{clientPlans[selectedClient.id].spiced.i}</span></p>
+                      <p><strong>C - Evento Crítico:</strong> <span className="font-medium text-indigo-800/80">{clientPlans[selectedClient.id].spiced.c}</span></p>
+                      <p className="sm:col-span-2 mt-1 pt-2 border-t border-indigo-200/50"><strong>D - Decisão:</strong> <span className="font-medium text-indigo-800/80">{clientPlans[selectedClient.id].spiced.d}</span></p>
+                    </div>
+                  </div>
+
+                  {/* 5W2H */}
+                  <div className="bg-amber-50 border border-amber-100 rounded-xl p-5">
+                    <h4 className="flex items-center gap-2 font-bold text-amber-800 mb-4">
+                      <LayoutDashboard className="w-4 h-4" /> Plano de Ação Detalhado (5W2H)
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm text-amber-900">
+                      <p><strong>What (O que):</strong> <span className="font-medium text-amber-800/80">{clientPlans[selectedClient.id].fw2h.what}</span></p>
+                      <p><strong>Why (Por que):</strong> <span className="font-medium text-amber-800/80">{clientPlans[selectedClient.id].fw2h.why}</span></p>
+                      <p><strong>Where (Onde):</strong> <span className="font-medium text-amber-800/80">{clientPlans[selectedClient.id].fw2h.where}</span></p>
+                      <p><strong>When (Quando):</strong> <span className="font-medium text-amber-800/80">{clientPlans[selectedClient.id].fw2h.when}</span></p>
+                      <p><strong>Who (Quem):</strong> <span className="font-medium text-amber-800/80">{clientPlans[selectedClient.id].fw2h.who}</span></p>
+                      <p><strong>How Much (Custo):</strong> <span className="font-medium text-amber-800/80">{clientPlans[selectedClient.id].fw2h.howMuch}</span></p>
+                      <p className="sm:col-span-2 mt-1 pt-2 border-t border-amber-200/50"><strong>How (Como):</strong> <span className="font-medium text-amber-800/80">{clientPlans[selectedClient.id].fw2h.how}</span></p>
+                    </div>
+                  </div>
+
+                  {/* Check-list de Passos */}
+                  <div className="bg-blue-50 border border-blue-100 rounded-xl p-5">
+                    <h4 className="flex items-center gap-2 font-bold text-blue-800 mb-2">
+                      <ClipboardList className="w-4 h-4" /> Próximos Passos Imediatos
+                    </h4>
+                    <div className="text-sm text-blue-900 leading-relaxed whitespace-pre-line space-y-2 mt-3">
+                      {clientPlans[selectedClient.id].plano.split('\n').map((line, idx) => (
+                        <div key={idx} className="flex items-start gap-2">
+                          <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-blue-500" />
+                          <span className="font-medium">{line.replace(/^\d+\.\s*/, '')}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Veredito */}
+                  <div className="bg-[#112B1C] border border-[#1E432D] rounded-xl p-5 text-white">
+                    <h4 className="flex items-center gap-2 font-bold text-[#FF6B00] mb-2">
+                      <Crosshair className="w-4 h-4" /> Veredito Operacional
+                    </h4>
+                    <p className="text-sm text-green-50 leading-relaxed font-medium">
+                      {clientPlans[selectedClient.id].veredito}
+                    </p>
+                  </div>
+
+                  {/* Ação CRM (Copia tudo e abre o link) */}
+                  <div className="pt-4 border-t border-gray-200 flex justify-end">
+                    <button 
+                      onClick={() => handleRegistrarCRM(selectedClient, clientPlans[selectedClient.id])}
+                      className="bg-[#112B1C] hover:bg-[#FF6B00] text-white px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors shadow-sm"
+                    >
+                      <Copy className="w-4 h-4" /> Copiar Relatório e Abrir CRM
+                    </button>
+                  </div>
+
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // ==========================================================================
+  // RENDER: RELATÓRIO MEGA FEIRÃO (TEMA ESCURO)
+  // ==========================================================================
+  const renderRelatoriosModule = () => {
+    const csList = [
+      { id: 'team', label: 'Visão Equipe' },
+      { id: 'shay', label: 'Shay' },
+      { id: 'mariaeduarda', label: 'M. Eduarda' },
+      { id: 'mariana', label: 'Mariana' },
+      { id: 'thaisg', label: 'Thaís G.' },
+      { id: 'carol', label: 'Ana Carol' },
+      { id: 'raissa', label: 'Raissa' },
+      { id: 'jennifer', label: 'Jennifer' },
+      { id: 'giovana', label: 'Giovana' }
+    ];
+
+    const cs = activeReportTab !== 'team' ? auditData[activeReportTab] : null;
+    const indivDailyAvg = cs && cs.logs > 0 ? (cs.logs / DIAS_UTEIS_FEV).toFixed(1) : 0;
+    const indivGoalPercent = Math.min((indivDailyAvg / META_DIARIA) * 100, 100);
+    const indivOverGoal = indivDailyAvg >= META_DIARIA;
+
+    return (
+      <div className="flex-1 overflow-auto bg-[#051009] text-[#F8FAFC]" 
+           style={{ backgroundImage: 'radial-gradient(circle at 80% 0%, rgba(232, 93, 4, 0.08), transparent 30%), radial-gradient(circle at 20% 100%, rgba(16, 185, 129, 0.05), transparent 40%)'}}>
+        <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8">
+          
+          <header className="mb-10 pb-8 flex flex-col md:flex-row justify-between items-start gap-8 border-b border-[#142E1F]">
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="flex items-center gap-2">
+                  <span className="text-[#E85D04] font-black text-2xl tracking-tighter">G30</span>
+                  <span className="text-[10px] text-gray-400 font-bold uppercase leading-tight">Inteligência<br/>Automotiva</span>
+                </div>
+                <div className="w-px h-6 bg-[#1E3A2A] mx-2"></div>
+                <span className="text-gray-400 text-xs font-bold uppercase tracking-widest">CS AUTO APRESENTA:</span>
+              </div>
+              <h1 className="text-5xl md:text-7xl font-black text-white tracking-tighter uppercase leading-none drop-shadow-lg" style={{ fontStyle: 'italic', transform: 'skewX(-6deg)', letterSpacing: '-0.03em' }}>
+                AUDITORIA PARA FAZER<br/>HISTÓRIA EM <span className="text-[#E85D04]">FEVEREIRO!</span>
+              </h1>
+              <p className="text-[#84968C] mt-6 font-medium text-lg max-w-2xl">
+                O hub oficial da operação CS G30. Acompanhe a produtividade validada e a taxa de ruído da sua equipe operacional.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 md:justify-end items-start pt-4">
+              <div className="bg-[#0A1B12] border border-[#142E1F] px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest text-white">Status:</div>
+              <div className="bg-[#0A1B12] border border-[#142E1F] px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest text-white flex items-center gap-2">
+                <Users className="w-4 h-4" /> 7/10 Auditados
+              </div>
+              <div className="bg-[#E85D04] border border-[#FF7A1F] px-6 py-2.5 rounded-lg text-xs font-black uppercase tracking-widest text-white shadow-lg">
+                META: 25 AÇÕES/DIA
+              </div>
+            </div>
+          </header>
+
+          <div className="w-full overflow-x-auto pb-2 mb-8 custom-scroll">
+            <nav className="flex gap-2 border-b border-[#1E3A2A] min-w-max">
+              {csList.map((tab, idx) => (
+                <React.Fragment key={tab.id}>
+                  {(idx === 1 || idx === 3) && <div className="w-px bg-[#1E3A2A] mx-2 my-2"></div>}
+                  <button 
+                    onClick={() => setActiveReportTab(tab.id)}
+                    className={`px-5 py-4 text-sm rounded-t-lg transition-all uppercase tracking-widest ${activeReportTab === tab.id ? 'text-white border-b-3 border-[#E85D04] bg-[#E85D04]/10 font-black' : 'text-[#84968C] border-b-2 border-transparent hover:text-white hover:bg-white/5'}`}
+                    style={activeReportTab === tab.id ? { borderBottomWidth: '3px', borderColor: '#E85D04' } : {}}
+                  >
+                    {tab.label}
+                  </button>
+                </React.Fragment>
+              ))}
+            </nav>
+          </div>
+
+          {/* VISÃO EQUIPE */}
+          {activeReportTab === 'team' && (
+            <div className="space-y-8 animate-[fadeIn_0.4s_ease-in-out]">
+              <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-8 rounded-[2rem] relative overflow-hidden border-l-8 border-l-[#10B981] shadow-2xl">
+                <div className="absolute right-0 top-0 opacity-10 pointer-events-none text-[#E85D04]"><Flame className="w-48 h-48" /></div>
+                <div className="relative z-10">
+                  <div className="flex justify-between items-end mb-4">
+                    <div>
+                      <h3 className="text-2xl font-black text-white flex items-center gap-3 uppercase" style={{ fontStyle: 'italic', transform: 'skewX(-6deg)' }}>
+                        <Target className="text-[#10B981]" /> O DESAFIO DA EQUIPE
+                      </h3>
+                      <p className="text-sm text-[#84968C] mt-2 font-medium">Meta: 25 atividades reais por dia útil (Fev/26 = 20 dias)</p>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-5xl font-black text-white">{teamStats.avg}</span>
+                      <span className="text-sm text-[#84968C] font-bold uppercase ml-1"> / 25 dia</span>
+                    </div>
+                  </div>
+                  <div className="w-full bg-[#030805] shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border border-[#142E1F] h-8 rounded-full relative mt-6 overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration-1000 ease-in-out" style={{ width: `${teamStats.goalPercent}%`, background: teamStats.overGoal ? 'linear-gradient(90deg, #E85D04 0%, #10b981 100%)' : 'linear-gradient(90deg, #ef4444 0%, #E85D04 100%)' }}></div>
+                    <div className="absolute top-0 bottom-0 left-[100%] w-1 bg-white z-10 -ml-1 opacity-50"></div>
+                    <div className="absolute top-0 bottom-0 left-[100%] w-32 -ml-16 flex justify-center -mt-8">
+                      <span className="text-xs font-black text-white bg-[#E85D04] px-3 py-1 rounded-full shadow-lg uppercase tracking-widest border border-[#FF7A1F]">META</span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-[#E85D04] font-bold mt-4 uppercase tracking-widest text-right">Média atual: {teamStats.avg} ações/dia por especialista.</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-6 rounded-2xl border-t-4 border-t-white shadow-xl">
+                  <p className="text-xs font-bold text-[#84968C] uppercase tracking-wider mb-2">Volume Bruto</p>
+                  <h3 className="text-4xl font-black text-white">{teamStats.logs.toLocaleString('pt-BR')}</h3>
+                  <p className="text-[10px] text-gray-500 font-bold mt-2 uppercase">Ações no CRM</p>
+                </div>
+                <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-6 rounded-2xl border-t-4 border-t-[#10B981] shadow-xl">
+                  <p className="text-xs font-bold text-[#84968C] uppercase tracking-wider mb-2">Impacto Real</p>
+                  <h3 className="text-4xl font-black text-[#10B981]">{teamStats.real.toLocaleString('pt-BR')}</h3>
+                  <p className="text-[10px] text-[#10B981] font-bold mt-2 uppercase">Ações Auditadas</p>
+                </div>
+                <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-6 rounded-2xl border-t-4 border-t-red-500 shadow-xl">
+                  <p className="text-xs font-bold text-[#84968C] uppercase tracking-wider mb-2">Taxa de Ruído</p>
+                  <h3 className="text-4xl font-black text-red-500">{teamStats.noiseVal.toLocaleString('pt-BR')}</h3>
+                  <p className="text-[10px] text-red-500 font-bold mt-2 uppercase">Logs Duplicados</p>
+                </div>
+                <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-6 rounded-2xl border-t-4 border-t-[#E85D04] shadow-xl">
+                  <p className="text-xs font-bold text-[#84968C] uppercase tracking-wider mb-2">Líder de Impacto</p>
+                  <h3 className="text-2xl font-black text-white mt-2 truncate">{teamStats.leader}</h3>
+                  <p className="text-[10px] text-[#E85D04] font-bold mt-2 uppercase">Parcial de Fev</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-8 rounded-3xl shadow-xl">
+                  <h3 className="text-xl font-black text-white mb-8 flex items-center gap-3 uppercase" style={{ fontStyle: 'italic', transform: 'skewX(-6deg)' }}>
+                    <BarChart2 className="text-[#E85D04]" /> Ranking de Produtividade
+                  </h3>
+                  <div className="relative w-full h-[350px]">
+                    <canvas ref={rankingCanvasRef}></canvas>
+                  </div>
+                </div>
+                <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-8 rounded-3xl shadow-xl">
+                  <h3 className="text-xl font-black text-white mb-8 flex items-center gap-3 uppercase" style={{ fontStyle: 'italic', transform: 'skewX(-6deg)' }}>
+                    <Radar className="text-[#10B981]" /> Matriz Operacional
+                  </h3>
+                  <div className="relative w-full h-[350px]">
+                    <canvas ref={radarCanvasRef}></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* VISÃO INDIVIDUAL */}
+          {activeReportTab !== 'team' && cs && (
+            <div className="space-y-8 animate-[fadeIn_0.4s_ease-in-out]">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <div className="lg:col-span-2 bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-8 rounded-3xl border-l-4 shadow-xl" style={{ borderLeftColor: cs.color }}>
+                  <div className="flex justify-between items-start mb-6">
+                    <div>
+                      <h3 className="text-3xl font-black text-white uppercase tracking-tight" style={{ fontStyle: 'italic', transform: 'skewX(-6deg)' }}>{cs.name}</h3>
+                      <span className="text-sm font-bold text-[#E85D04] uppercase tracking-widest mt-1 block">{cs.role}</span>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-5xl font-black" style={{ color: cs.color }}>{cs.score}%</p>
+                      <p className="text-[10px] font-bold text-[#84968C] uppercase tracking-widest mt-2">Integridade</p>
+                    </div>
+                  </div>
+                  
+                  <div className="mb-8 bg-[#040906] p-6 rounded-2xl border border-[#142E1F]">
+                    <h4 className="font-bold text-white mb-3 flex items-center gap-2 uppercase tracking-wider text-sm" style={{ fontStyle: 'italic', transform: 'skewX(-6deg)' }}>
+                      <Crosshair className="w-4 h-4 text-[#E85D04]" /> Veredito Fev/26
+                    </h4>
+                    <p className="text-gray-300 text-sm leading-relaxed font-medium">"{cs.verdict}"</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div className="bg-[#08170D] p-5 rounded-2xl border border-[#10B981]/20">
+                      <h5 className="text-xs font-black text-[#10B981] uppercase mb-4 flex items-center gap-2"><ThumbsUp className="w-4 h-4" /> Pontos Fortes</h5>
+                      <ul className="space-y-3">
+                        {cs.pros.length > 0 ? cs.pros.map((p, i) => (
+                          <li key={i} className="text-xs text-gray-300 flex items-start gap-2"><span className="text-[#10B981] mt-0.5 font-bold">✓</span> {p}</li>
+                        )) : <li className="text-xs text-gray-600 italic">Aguardando dados...</li>}
+                      </ul>
+                    </div>
+                    <div className="bg-[#08170D] p-5 rounded-2xl border border-red-500/20">
+                      <h5 className="text-xs font-black text-red-500 uppercase mb-4 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> Pontos de Atenção</h5>
+                      <ul className="space-y-3">
+                        {cs.cons.length > 0 ? cs.cons.map((c, i) => (
+                          <li key={i} className="text-xs text-gray-300 flex items-start gap-2"><span className="text-red-500 mt-0.5 font-bold">!</span> {c}</li>
+                        )) : <li className="text-xs text-gray-600 italic">Aguardando dados...</li>}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 border-t border-[#142E1F]">
+                    <div className="flex justify-between items-end mb-3">
+                      <span className="text-xs font-bold text-[#84968C] uppercase tracking-widest flex items-center gap-2">
+                        <Flame className={`w-4 h-4 ${indivOverGoal ? 'text-[#10B981]' : 'text-[#E85D04]'}`} /> Meta Diária (25)
+                      </span>
+                      <span className={`text-2xl font-black ${indivOverGoal ? 'text-[#10B981]' : 'text-[#E85D04]'}`}>
+                        {indivDailyAvg} <span className="text-xs text-gray-500 font-normal uppercase">logs/dia</span>
+                      </span>
+                    </div>
+                    <div className="w-full bg-[#030805] shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border border-[#142E1F] h-4 rounded-full relative overflow-hidden">
+                      <div className={`h-full rounded-full ${indivOverGoal ? 'bg-[#10B981]' : 'bg-gradient-to-r from-red-500 to-[#E85D04]'}`} style={{ width: `${indivGoalPercent}%` }}></div>
+                      <div className="absolute top-0 bottom-0 left-[100%] w-1 bg-white z-10 -ml-0.5 opacity-50"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-[#0A1810]/70 backdrop-blur-xl border border-[#142E1F] p-8 rounded-3xl flex flex-col justify-center items-center text-center shadow-xl">
+                  <h4 className="text-sm font-black text-white uppercase mb-8 tracking-widest" style={{ fontStyle: 'italic', transform: 'skewX(-6deg)' }}>Eficiência</h4>
+                  <div className={`relative w-48 h-48 mb-8 ${cs.logs === 0 ? 'bg-[#040906] rounded-full flex items-center justify-center border border-[#142E1F]' : ''}`}>
+                    {cs.logs === 0 ? <span className="text-xs text-gray-600 font-bold uppercase tracking-widest">S/ Dados</span> : <canvas ref={individualCanvasRef}></canvas>}
+                    {cs.logs > 0 && (
+                      <div className="absolute inset-0 flex items-center justify-center flex-col pointer-events-none">
+                        <span className="text-5xl font-black text-white">{cs.real}</span>
+                        <span className="text-[10px] text-[#E85D04] uppercase font-black tracking-widest mt-2">Ações Reais</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="w-full flex justify-between text-xs text-[#84968C] px-4 mt-2 font-bold uppercase tracking-wider border-t border-[#142E1F] pt-6">
+                    <span>Bruto: <strong className="text-white text-sm ml-1">{cs.logs > 0 ? cs.logs : '-'}</strong></span>
+                    <span>Ruído: <strong className="text-red-500 text-sm ml-1">{cs.noiseVal > 0 ? cs.noiseVal : '-'}</strong></span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex h-screen font-sans overflow-hidden bg-[#051009]">
+      
+      {/* Sidebar - Tema Preto G30 */}
+      <aside className="w-64 bg-black text-white flex flex-col shadow-2xl z-20 hidden md:flex border-r border-neutral-900">
+        <div className="p-6 flex items-center gap-3 border-b border-neutral-800">
+          <img 
+            src="https://raw.githubusercontent.com/G30IA/g30-summit-dashboard/44186b90d876cbf1a86191c78bf3ff02c34299cd/G30logonova" 
+            alt="Logo G30" 
+            className="h-10 w-auto object-contain"
+          />
+          <div>
+            <h1 className="font-bold text-xl tracking-wide">G30 <span className="text-[#FF6B00]">CS</span></h1>
+            <p className="text-xs text-gray-400 opacity-80">Controlo Operacional</p>
+          </div>
+        </div>
+
+        <nav className="flex-1 py-6">
+          <ul className="space-y-2 px-4">
+            <li>
+              <button 
+                onClick={() => setActiveModule('painel')}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${activeModule === 'painel' ? 'bg-neutral-900 text-[#FF6B00] border-l-4 border-[#FF6B00]' : 'text-gray-300 hover:bg-neutral-900 hover:text-white'}`}
+              >
+                <LayoutDashboard className={`w-5 h-5 ${activeModule === 'painel' ? '' : 'opacity-70'}`} />
+                <span>Painel Principal</span>
+              </button>
+            </li>
+            <li>
+              <button 
+                onClick={() => setActiveModule('relatorios')}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${activeModule === 'relatorios' ? 'bg-neutral-900 text-[#FF6B00] border-l-4 border-[#FF6B00]' : 'text-gray-300 hover:bg-neutral-900 hover:text-white'}`}
+              >
+                <PieChart className={`w-5 h-5 ${activeModule === 'relatorios' ? '' : 'opacity-70'}`} />
+                <span>Relatórios CS</span>
+              </button>
+            </li>
+            <li className="pt-4 mt-4 border-t border-neutral-800">
+              <button 
+                onClick={() => setActiveModule('base-clientes')}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${activeModule === 'base-clientes' ? 'bg-neutral-900 text-[#FF6B00] border-l-4 border-[#FF6B00]' : 'text-gray-300 hover:bg-neutral-900 hover:text-white'}`}
+              >
+                <Users className={`w-5 h-5 ${activeModule === 'base-clientes' ? '' : 'opacity-70'}`} />
+                <span>Base de Clientes (IA)</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div className="p-6 border-t border-neutral-800">
+          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:bg-neutral-900 hover:text-white transition-colors">
+            <Settings className="w-5 h-5 opacity-70" />
+            <span>Configurações</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content (Módulos) */}
+      <main className="flex-1 flex flex-col h-full overflow-hidden relative bg-white">
+        {activeModule === 'painel' && renderPainelModule()}
+        {activeModule === 'relatorios' && renderRelatoriosModule()}
+        {activeModule === 'base-clientes' && renderBaseClientesModule()}
+      </main>
+
+    </div>
+  );
+}
